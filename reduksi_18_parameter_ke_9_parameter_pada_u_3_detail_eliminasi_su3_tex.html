@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reduksi 18 Parameter ke 9 Parameter pada U(3) — Detail Eliminasi SU3.tex</title>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      startup: {
+        ready: () => {
+          MathJax.startup.defaultReady();
+          if (typeof setStage === 'function') setStage(currentStage);
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" async></script>
+  <style>
+    :root {
+      --ff-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --ff-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --surface-bright: #ffffff;
+      --surface-dim: #f1f5f9;
+      --on-surface: #0f172a;
+      --on-surface-variant: #475569;
+      --primary: #2563eb;
+      --accent-container: #dbeafe;
+      --positive-container: #dcfce7;
+      --error-container: #fee2e2;
+      --r-m: 10px;
+      --r-s: 6px;
+    }
+    body {
+      margin: 0;
+      padding: 12px;
+      background: #f8fafc;
+      color: var(--on-surface);
+      font-family: var(--ff-sans);
+    }
+    button, input, select {
+      font-family: var(--ff-sans);
+    }
+    .lumi-summary-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--r-m);
+      padding: 10px 14px;
+    }
+    .lumi-segmented-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .lumi-segmented-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+    }
+    .lumi-segmented-btn.is-active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--on-surface-variant);
+      margin-bottom: 4px;
+    }
+    .kpi-val {
+      font-size: 20px;
+      font-family: var(--ff-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--on-surface-variant);
+      margin-top: 2px;
+    }
+    .nav-wrap {
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 680px) {
+      .stage-grid, .kpi-strip { grid-template-columns: 1fr; }
+    }
+    .matrix-panel {
+      background: var(--surface-bright);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--r-m);
+      padding: 14px;
+    }
+    .panel-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--on-surface);
+      margin-bottom: 4px;
+    }
+    .panel-sub {
+      font-size: 12px;
+      color: var(--on-surface-variant);
+      margin-bottom: 10px;
+    }
+    .mat-3x3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .mat-cell {
+      background: var(--surface-dim);
+      border-radius: var(--r-s);
+      padding: 8px 6px;
+      text-align: center;
+      transition: background 0.2s ease;
+    }
+    .mat-cell--accent { background: var(--accent-container); }
+    .mat-cell--pos { background: var(--positive-container); }
+    .mat-cell--err { background: var(--error-container); }
+    .cell-sym {
+      font-size: 12px;
+      color: var(--on-surface);
+      margin-bottom: 3px;
+      overflow-x: auto;
+    }
+    .cell-dof {
+      font-size: 11px;
+      color: var(--on-surface-variant);
+    }
+    .mat-cell--accent .cell-dof,
+    .mat-cell--pos .cell-dof,
+    .mat-cell--err .cell-dof {
+      color: var(--on-surface);
+    }
+    .explain-card {
+      background: var(--surface-bright);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--r-m);
+      padding: 14px 16px;
+    }
+    .explain-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--on-surface);
+      margin-bottom: 6px;
+    }
+    .explain-body {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--on-surface-variant);
+      margin-bottom: 10px;
+    }
+    .detail-blocks {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 760px) {
+      .detail-blocks { grid-template-columns: 1fr; }
+    }
+    .detail-box {
+      background: var(--surface-dim);
+      border-radius: var(--r-s);
+      padding: 10px 12px;
+    }
+    .detail-box-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 5px;
+    }
+    .detail-box-text, .detail-box-mono {
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--on-surface);
+      white-space: pre-line;
+    }
+    .explain-eq {
+      background: var(--surface-dim);
+      border-radius: var(--r-s);
+      padding: 9px 12px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--on-surface);
+    }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--on-surface-variant);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <div class="widget-container" id="widget-root">
+    <div class="kpi-strip">
+      <div class="lumi-summary-card">
+        <div class="kpi-label">Parameter Awal $M_3(\mathbb{C})$</div>
+        <div class="kpi-val" id="kpi-start">18</div>
+        <div class="kpi-sub">9 entri $\times$ (amplitudo + fase)</div>
+      </div>
+      <div class="lumi-summary-card">
+        <div class="kpi-label">Kendala Terpakai</div>
+        <div class="kpi-val" id="kpi-cut">0</div>
+        <div class="kpi-sub" id="kpi-cut-sub">Belum diterapkan</div>
+      </div>
+      <div class="lumi-summary-card" style="background: var(--accent-container);">
+        <div class="kpi-label" style="color: var(--on-surface);">Sisa Derajat Kebebasan</div>
+        <div class="kpi-val" id="kpi-rem">18</div>
+        <div class="kpi-sub" id="kpi-rem-sub" style="color: var(--on-surface);">Matriks kompleks umum</div>
+      </div>
+    </div>
+
+    <div class="nav-wrap">
+      <div class="lumi-segmented-group" role="group" aria-label="Tahap reduksi parameter U(3)">
+        <button type="button" class="lumi-segmented-btn is-active" data-stage="0">1. Awal (18)</button>
+        <button type="button" class="lumi-segmented-btn" data-stage="1">2. Diagonal (-3)</button>
+        <button type="button" class="lumi-segmented-btn" data-stage="2">3. Basis $\hat{h}_p, \hat{h}_q$</button>
+        <button type="button" class="lumi-segmented-btn" data-stage="3">4. Normalisasi $X$</button>
+        <button type="button" class="lumi-segmented-btn" data-stage="4">5. Ortogonal $X \perp Y$</button>
+        <button type="button" class="lumi-segmented-btn" data-stage="5">6. Bentuk $U(3)$ (9)</button>
+      </div>
+    </div>
+
+    <div class="stage-grid">
+      <div class="matrix-panel">
+        <div class="panel-title">Matriks $U$ ($3\times 3$ Kompleks)</div>
+        <div class="panel-sub" id="u-sub">Setiap entri memiliki 1 amplitudo + 1 fase = 2 parameter riil</div>
+        <div class="mat-3x3" id="grid-u"></div>
+      </div>
+
+      <div class="matrix-panel">
+        <div class="panel-title">Matriks Syarat $P = U U^\dagger = I_3$</div>
+        <div class="panel-sub" id="p-sub">$P$ bersifat Hermitian ($P^\dagger = P$), sehingga segitiga bawah = konjugat atas</div>
+        <div class="mat-3x3" id="grid-p"></div>
+      </div>
+    </div>
+
+    <div class="explain-card">
+      <div class="explain-title" id="exp-title"></div>
+      <div class="explain-body" id="exp-body"></div>
+      <div class="detail-blocks">
+        <div class="detail-box">
+          <div class="detail-box-label">Persamaan yang Dieliminasi</div>
+          <div class="detail-box-mono" id="exp-elim"></div>
+        </div>
+        <div class="detail-box">
+          <div class="detail-box-label">Cara / Teknik Eliminasi</div>
+          <div class="detail-box-text" id="exp-method"></div>
+        </div>
+        <div class="detail-box">
+          <div class="detail-box-label">Bentuk Persamaan Hasil</div>
+          <div class="detail-box-mono" id="exp-result"></div>
+        </div>
+      </div>
+      <div class="explain-eq" id="exp-eq"></div>
+      <div class="legend-row">
+        <span class="legend-item"><span class="legend-dot" style="background: var(--accent-container);"></span>Parameter aktif / terkunci</span>
+        <span class="legend-item"><span class="legend-dot" style="background: var(--error-container);"></span>Persamaan kendala independen</span>
+        <span class="legend-item"><span class="legend-dot" style="background: var(--positive-container);"></span>Otomatis terpenuhi / sudah tereliminasi</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentStage = 0;
+    const STAGES = [
+      {
+        cut: '0',
+        cutSub: 'Belum ada kendala',
+        rem: '18',
+        remSub: 'Matriks 3x3 kompleks umum',
+        uSub: '9 entri kompleks bebas = 9 amplitudo ($a,b,c$) + 9 fase ($\\alpha,\\beta,\\gamma$) = 18 riil',
+        pSub: '$U^\\dagger$ adalah transpos konjugat dari $U$; $UU^\\dagger = I_3$ ekuivalen dengan $U^\\dagger U = I_3$',
+        uCells: [
+          { sym: '$a_1 e^{i\\alpha_1}$', dof: '2 riil', cls: 'mat-cell--accent' },
+          { sym: '$a_2 e^{i\\alpha_2}$', dof: '2 riil', cls: 'mat-cell--accent' },
+          { sym: '$a_3 e^{i\\alpha_3}$', dof: '2 riil', cls: 'mat-cell--accent' },
+          { sym: '$b_1 e^{i\\beta_1}$', dof: '2 riil', cls: 'mat-cell--accent' },
+          { sym: '$b_2 e^{i\\beta_2}$', dof: '2 riil', cls: 'mat-cell--accent' },
+          { sym: '$b_3 e^{i\\beta_3}$', dof: '2 riil', cls: 'mat-cell--accent' },
+          { sym: '$c_1 e^{i\\gamma_1}$', dof: '2 riil', cls: 'mat-cell--accent' },
+          { sym: '$c_2 e^{i\\gamma_2}$', dof: '2 riil', cls: 'mat-cell--accent' },
+          { sym: '$c_3 e^{i\\gamma_3}$', dof: '2 riil', cls: 'mat-cell--accent' }
+        ],
+        pCells: [
+          { sym: '$P_{11}$', dof: 'bebas', cls: '' },
+          { sym: '$P_{12}$', dof: 'bebas', cls: '' },
+          { sym: '$P_{13}$', dof: 'bebas', cls: '' },
+          { sym: '$P_{21}$', dof: 'bebas', cls: '' },
+          { sym: '$P_{22}$', dof: 'bebas', cls: '' },
+          { sym: '$P_{23}$', dof: 'bebas', cls: '' },
+          { sym: '$P_{31}$', dof: 'bebas', cls: '' },
+          { sym: '$P_{32}$', dof: 'bebas', cls: '' },
+          { sym: '$P_{33}$', dof: 'bebas', cls: '' }
+        ],
+        title: '1. Titik Awal: Matriks $U(3)$ Penuh dengan 18 Parameter Riil',
+        body: 'Pada awal SU3.tex, $U$ ditulis dalam bentuk polar dengan 9 amplitudo riil ($a_1..c_3$) dan 9 sudut fase riil ($\\alpha_1..\\gamma_3$). Syarat uniter $UU^\\dagger = I_3$ memaksa $U^\\dagger$ menjadi invers dari $U$, sehingga $U^\\dagger U = I_3$ otomatis ikut terpenuhi.',
+        elim: 'Belum ada yang dieliminasi.\n• Amplitudo: $a_1,a_2,a_3, b_1,b_2,b_3, c_1,c_2,c_3$ (9)\n• Fase: $\\alpha_1,\\alpha_2,\\alpha_3, \\beta_1,\\beta_2,\\beta_3, \\gamma_1,\\gamma_2,\\gamma_3$ (9)',
+        method: 'Menulis setiap entri dalam bentuk polar $r e^{i\\theta}$ dan membentuk konjugat Hermitian $U^\\dagger$ (transpos + konjugat kompleks).',
+        result: '$U_{ij} = r_{ij} e^{i\\theta_{ij}}$\n$(U^\\dagger)_{ij} = r_{ji} e^{-i\\theta_{ji}}$\nTotal = 18 parameter riil',
+        eq: 'Syarat uniter: $U \\cdot U^\\dagger = I_3 \\iff (\\text{Baris } i) \\cdot (\\text{Baris } k)^* = \\delta_{ik}$ untuk $i, k \\in \\{1, 2, 3\\}$'
+      },
+      {
+        cut: '-3',
+        cutSub: '3 persamaan diagonal riil',
+        rem: '15',
+        remSub: '18 - 3 = 15 parameter tersisa',
+        uSub: 'Baris 1 diparameterkan ke bola satuan $S^2$ dengan sudut $(\\theta, \\phi)$',
+        pSub: '3 entri diagonal $P_{ii} = 1$ selalu riil $\\rightarrow$ mengeliminasi 3 parameter amplitudo',
+        uCells: [
+          { sym: '$\\sin\\theta\\sin\\phi\\,e^{i\\alpha_1}$', dof: '$\\theta,\\phi,\\alpha_1$', cls: 'mat-cell--accent' },
+          { sym: '$\\sin\\theta\\cos\\phi\\,e^{i\\alpha_2}$', dof: '$\\alpha_2$', cls: 'mat-cell--accent' },
+          { sym: '$\\cos\\theta\\,e^{i\\alpha_3}$', dof: '$\\alpha_3$', cls: 'mat-cell--accent' },
+          { sym: '$b_1 e^{i\\beta_1}$', dof: '$\\sum b_j^2 = 1$', cls: 'mat-cell--accent' },
+          { sym: '$b_2 e^{i\\beta_2}$', dof: 'terikat', cls: 'mat-cell--accent' },
+          { sym: '$b_3 e^{i\\beta_3}$', dof: '$b_3 = f(b_1,b_2)$', cls: 'mat-cell--accent' },
+          { sym: '$c_1 e^{i\\gamma_1}$', dof: '$\\sum c_j^2 = 1$', cls: 'mat-cell--accent' },
+          { sym: '$c_2 e^{i\\gamma_2}$', dof: 'terikat', cls: 'mat-cell--accent' },
+          { sym: '$c_3 e^{i\\gamma_3}$', dof: '$c_3 = f(c_1,c_2)$', cls: 'mat-cell--accent' }
+        ],
+        pCells: [
+          { sym: '$P_{11} = 1$', dof: '-1 riil', cls: 'mat-cell--err' },
+          { sym: '$P_{12}$', dof: 'belum', cls: '' },
+          { sym: '$P_{13}$', dof: 'belum', cls: '' },
+          { sym: '$P_{21}$', dof: 'belum', cls: '' },
+          { sym: '$P_{22} = 1$', dof: '-1 riil', cls: 'mat-cell--err' },
+          { sym: '$P_{23}$', dof: 'belum', cls: '' },
+          { sym: '$P_{31}$', dof: 'belum', cls: '' },
+          { sym: '$P_{32}$', dof: 'belum', cls: '' },
+          { sym: '$P_{33} = 1$', dof: '-1 riil', cls: 'mat-cell--err' }
+        ],
+        title: '2. Eliminasi Komponen Diagonal: Normalisasi Panjang Baris (-3 Riil)',
+        body: 'Pada komponen diagonal $UU^\\dagger = I_3$, faktor fase $e^{i\\alpha_j}e^{-i\\alpha_j} = 1$ saling meniadakan, menyisakan syarat panjang vektor baris $= 1$. Baris pertama diselesaikan dengan koordinat bola $(\\theta, \\phi)$, memangkas 3 amplitudo $(a_1, a_2, a_3)$ menjadi 2 sudut $(\\theta, \\phi)$.',
+        elim: '$\\sum_{j=1}^3 a_j^2 = 1$\n$\\sum_{j=1}^3 b_j^2 = 1$\n$\\sum_{j=1}^3 c_j^2 = 1$',
+        method: 'Parameterisasi bola satuan $S^2$ pada baris 1: mengganti $(a_1,a_2,a_3)$ dengan $(\\theta,\\phi)$ sehingga $\\sin^2\\theta(\\sin^2\\phi+\\cos^2\\phi)+\\cos^2\\theta=1$.',
+        result: '$a_1 = \\sin\\theta\\sin\\phi$\n$a_2 = \\sin\\theta\\cos\\phi$\n$a_3 = \\cos\\theta$\n(Baris 1: 5 param $\\theta,\\phi,\\alpha_1,\\alpha_2,\\alpha_3$)',
+        eq: 'Substitusi bantu baris 2 & 3: $X_j = b_j e^{-i\\beta_j}$ dan $Y_j = c_j e^{-i\\gamma_j} \\implies \\sum |X_j|^2 = 1,\\; \\sum |Y_j|^2 = 1$'
+      },
+      {
+        cut: '-7',
+        cutSub: '3 diag + 4 off-diag (X,Y tegak lurus baris 1)',
+        rem: '11',
+        remSub: 'Basis ortonormal {h_p, h_q} terbentuk',
+        uSub: '$X$ dan $Y$ dipaksa berada di bidang-2 kompleks yang tegak lurus terhadap baris 1',
+        pSub: '$P_{12}=0$ dan $P_{13}=0$ mengunci arah subruang; eliminasi $h_{q3}$ menghasilkan $\\hat{h}_p, \\hat{h}_q$',
+        uCells: [
+          { sym: '$\\sin\\theta\\sin\\phi\\,e^{i\\alpha_1}$', dof: '5 param', cls: 'mat-cell--pos' },
+          { sym: '$\\sin\\theta\\cos\\phi\\,e^{i\\alpha_2}$', dof: 'baris 1', cls: 'mat-cell--pos' },
+          { sym: '$\\cos\\theta\\,e^{i\\alpha_3}$', dof: 'terkunci', cls: 'mat-cell--pos' },
+          { sym: '$X_1 = m_1\\hat{h}_{p1}+m_2\\hat{h}_{q1}$', dof: 'span $\\hat{h}_p,\\hat{h}_q$', cls: 'mat-cell--accent' },
+          { sym: '$X_2 = m_1\\hat{h}_{p2}+m_2\\hat{h}_{q2}$', dof: 'span $\\hat{h}_p,\\hat{h}_q$', cls: 'mat-cell--accent' },
+          { sym: '$X_3 = m_2\\hat{h}_{q3}$', dof: '$h_{p3} = 0$', cls: 'mat-cell--accent' },
+          { sym: '$Y_1 = k_1\\hat{h}_{p1}+k_2\\hat{h}_{q1}$', dof: 'span $\\hat{h}_p,\\hat{h}_q$', cls: 'mat-cell--accent' },
+          { sym: '$Y_2 = k_1\\hat{h}_{p2}+k_2\\hat{h}_{q2}$', dof: 'span $\\hat{h}_p,\\hat{h}_q$', cls: 'mat-cell--accent' },
+          { sym: '$Y_3 = k_2\\hat{h}_{q3}$', dof: '$h_{p3} = 0$', cls: 'mat-cell--accent' }
+        ],
+        pCells: [
+          { sym: '$P_{11} = 1$', dof: '-1 riil', cls: 'mat-cell--pos' },
+          { sym: '$P_{12} = 0$', dof: '-2 riil', cls: 'mat-cell--err' },
+          { sym: '$P_{13} = 0$', dof: '-2 riil', cls: 'mat-cell--err' },
+          { sym: '$P_{21} = P_{12}^*$', dof: '0 (auto)', cls: 'mat-cell--pos' },
+          { sym: '$P_{22} = 1$', dof: 'tahap 4', cls: '' },
+          { sym: '$P_{23}$', dof: 'tahap 5', cls: '' },
+          { sym: '$P_{31} = P_{13}^*$', dof: '0 (auto)', cls: 'mat-cell--pos' },
+          { sym: '$P_{32}$', dof: 'tahap 5', cls: '' },
+          { sym: '$P_{33} = 1$', dof: 'tahap 5', cls: '' }
+        ],
+        title: '3. Eliminasi $P_{12}=0$ & $P_{13}=0$: Membangun Basis $\\{\\hat{h}_p, \\hat{h}_q\\}$',
+        body: 'Persamaan off-diagonal pertama dan kedua ($\\sum a_j X_j e^{i\\alpha_j}=0$ dan $\\sum a_j Y_j e^{i\\alpha_j}=0$) memaksa $X$ dan $Y$ tegak lurus terhadap baris 1. Kita mencari 2 vektor basis ortonormal $\\hat{h}_p$ dan $\\hat{h}_q$ yang merentang bidang ortogonal tersebut.',
+        elim: '1) $\\sum a_j h_{pj} e^{i\\alpha_j} = 0$\n2) $\\sum a_j h_{qj} e^{i\\alpha_j} = 0$\n3) $\\sum h_{qj}^* h_{pj} = 0$ (-4 riil)',
+        method: 'Pilih $h_{p3}=0 \\implies h_{p1}=a_2 e^{i\\alpha_2}, h_{p2}=-a_1 e^{i\\alpha_1}$. Eliminasi $h_{q3}$ dari (2) dan (3) lalu bagi dengan norma $\\sin\\theta$.',
+        result: '$\\hat{h}_p = [\\cos\\phi\\,e^{i\\alpha_2},\\; -\\sin\\phi\\,e^{i\\alpha_1},\\; 0]^T$\n$\\hat{h}_q = [\\sin\\phi\\cos\\theta\\,e^{-i\\alpha_1},\\; \\cos\\phi\\cos\\theta\\,e^{-i\\alpha_2},\\; -\\sin\\theta\\,e^{-i\\alpha_3}]^T$',
+        eq: '$X_j = m_1 \\hat{h}_{pj} + m_2 \\hat{h}_{qj}$ dan $Y_j = k_1 \\hat{h}_{pj} + k_2 \\hat{h}_{qj}$ (6 komponen $\\rightarrow$ 4 koefisien $m_1, m_2, k_1, k_2$)'
+      },
+      {
+        cut: '-7',
+        cutSub: 'm1, m2 terikat |m1|^2 + |m2|^2 = 1',
+        rem: '10',
+        remSub: 'm1, m2 cukup 3 param (eta, chi, delta)',
+        uSub: 'Suku silang lenyap karena $\\hat{h}_p \\perp \\hat{h}_q$; $X$ diparameterkan oleh $(\\eta, \\chi, \\delta)$',
+        pSub: '$P_{22} = \\sum |X_j|^2 = 1$ mereduksi 4 parameter $(m_1, m_2)$ menjadi 3 parameter riil',
+        uCells: [
+          { sym: '$\\sin\\theta\\sin\\phi\\,e^{i\\alpha_1}$', dof: 'terkunci', cls: 'mat-cell--pos' },
+          { sym: '$\\sin\\theta\\cos\\phi\\,e^{i\\alpha_2}$', dof: 'terkunci', cls: 'mat-cell--pos' },
+          { sym: '$\\cos\\theta\\,e^{i\\alpha_3}$', dof: 'terkunci', cls: 'mat-cell--pos' },
+          { sym: '$X_1(\\eta,\\chi,\\delta)$', dof: '$m_1=\\cos\\eta\\,e^{-i\\chi}$', cls: 'mat-cell--accent' },
+          { sym: '$X_2(\\eta,\\chi,\\delta)$', dof: '$m_2=\\sin\\eta\\,e^{-i\\delta}$', cls: 'mat-cell--accent' },
+          { sym: '$X_3(\\eta,\\delta)$', dof: '$-\\sin\\eta\\sin\\theta\\,e^{-i(\\delta+\\alpha_3)}$', cls: 'mat-cell--accent' },
+          { sym: '$Y_1 = k_1\\hat{h}_{p1}+k_2\\hat{h}_{q1}$', dof: 'tahap 5', cls: '' },
+          { sym: '$Y_2 = k_1\\hat{h}_{p2}+k_2\\hat{h}_{q2}$', dof: 'tahap 5', cls: '' },
+          { sym: '$Y_3 = k_2\\hat{h}_{q3}$', dof: 'tahap 5', cls: '' }
+        ],
+        pCells: [
+          { sym: '$P_{11} = 1$', dof: 'terpenuhi', cls: 'mat-cell--pos' },
+          { sym: '$P_{12} = 0$', dof: 'terpenuhi', cls: 'mat-cell--pos' },
+          { sym: '$P_{13} = 0$', dof: 'terpenuhi', cls: 'mat-cell--pos' },
+          { sym: '$P_{21} = 0$', dof: 'terpenuhi', cls: 'mat-cell--pos' },
+          { sym: '$P_{22} = 1$', dof: '-1 riil (aktif)', cls: 'mat-cell--err' },
+          { sym: '$P_{23}$', dof: 'tahap 5', cls: '' },
+          { sym: '$P_{31} = 0$', dof: 'terpenuhi', cls: 'mat-cell--pos' },
+          { sym: '$P_{32}$', dof: 'tahap 5', cls: '' },
+          { sym: '$P_{33} = 1$', dof: 'tahap 5', cls: '' }
+        ],
+        title: '4. Eliminasi Norma Baris Kedua ($\\sum |X_j|^2 = 1$) lewat Basis Ortonormal',
+        body: 'Saat $X_j = m_1 \\hat{h}_{pj} + m_2 \\hat{h}_{qj}$ disubstitusikan ke $\\sum |X_j|^2 = 1$, semua suku silang lenyap menjadi $0$ karena basis ortonormal. Syarat 3 komponen meruntuh menjadi $|m_1|^2 + |m_2|^2 = 1$.',
+        elim: '$\\sum |X_j|^2 = |m_1|^2 + |m_2|^2 = 1$',
+        method: 'Memanfaatkan $\\sum |\\hat{h}_{pj}|^2 = \\sum |\\hat{h}_{qj}|^2 = 1$ dan $\\sum \\hat{h}_{pj}\\hat{h}_{qj}^* = 0$, lalu memparameterkan $(|m_1|, |m_2|)$ dengan sudut $\\eta$ dan dua fase $\\chi, \\delta$.',
+        result: '$m_1 = \\cos\\eta\\,e^{-i\\chi}$\n$m_2 = \\sin\\eta\\,e^{-i\\delta}$\n(4 riil $\\rightarrow$ 3 riil: $\\eta, \\chi, \\delta$)',
+        eq: '$X_1 = \\cos\\eta\\,e^{-i\\chi}(\\cos\\phi\\,e^{i\\alpha_2}) + \\sin\\eta\\,e^{-i\\delta}(\\sin\\phi\\cos\\theta\\,e^{-i\\alpha_1}), \\quad X_3 = -\\sin\\eta\\sin\\theta\\,e^{-i(\\delta+\\alpha_3)}$'
+      },
+      {
+        cut: '-9',
+        cutSub: '3 diag + 6 off-diag lengkap',
+        rem: '9',
+        remSub: 'k1, k2 hanya tambah 1 fase Phi',
+        uSub: '$k_1$ dan $k_2$ terkunci penuh oleh $m_1^* k_1 + m_2^* k_2 = 0$ dan $|k_1|^2 + |k_2|^2 = 1$',
+        pSub: '$P_{23}=0$ (-2 riil) dan $P_{33}=1$ (-1 riil) mengunci $Y$ hingga satu fase bebas $\\Phi$',
+        uCells: [
+          { sym: '$\\sin\\theta\\sin\\phi\\,e^{i\\alpha_1}$', dof: 'terkunci', cls: 'mat-cell--pos' },
+          { sym: '$\\sin\\theta\\cos\\phi\\,e^{i\\alpha_2}$', dof: 'terkunci', cls: 'mat-cell--pos' },
+          { sym: '$\\cos\\theta\\,e^{i\\alpha_3}$', dof: 'terkunci', cls: 'mat-cell--pos' },
+          { sym: '$X_1(\\eta,\\chi,\\delta)$', dof: 'terkunci', cls: 'mat-cell--pos' },
+          { sym: '$X_2(\\eta,\\chi,\\delta)$', dof: 'terkunci', cls: 'mat-cell--pos' },
+          { sym: '$X_3(\\eta,\\delta)$', dof: 'terkunci', cls: 'mat-cell--pos' },
+          { sym: '$Y_1(\\eta,\\chi,\\delta,\\Phi)$', dof: '$k_1=-\\sin\\eta\\,e^{-i(\\chi-\\Phi)}$', cls: 'mat-cell--accent' },
+          { sym: '$Y_2(\\eta,\\chi,\\delta,\\Phi)$', dof: '$k_2=\\cos\\eta\\,e^{-i(\\delta-\\Phi)}$', cls: 'mat-cell--accent' },
+          { sym: '$Y_3(\\eta,\\delta,\\Phi)$', dof: '$-\\cos\\eta\\sin\\theta\\,e^{-i(\\delta-\\Phi+\\alpha_3)}$', cls: 'mat-cell--accent' }
+        ],
+        pCells: [
+          { sym: '$P_{11} = 1$', dof: 'terpenuhi', cls: 'mat-cell--pos' },
+          { sym: '$P_{12} = 0$', dof: 'terpenuhi', cls: 'mat-cell--pos' },
+          { sym: '$P_{13} = 0$', dof: 'terpenuhi', cls: 'mat-cell--pos' },
+          { sym: '$P_{21} = 0$', dof: 'terpenuhi', cls: 'mat-cell--pos' },
+          { sym: '$P_{22} = 1$', dof: 'terpenuhi', cls: 'mat-cell--pos' },
+          { sym: '$P_{23} = 0$', dof: '-2 riil (aktif)', cls: 'mat-cell--err' },
+          { sym: '$P_{31} = 0$', dof: 'terpenuhi', cls: 'mat-cell--pos' },
+          { sym: '$P_{32} = 0$', dof: '0 (auto)', cls: 'mat-cell--pos' },
+          { sym: '$P_{33} = 1$', dof: '-1 riil (aktif)', cls: 'mat-cell--err' }
+        ],
+        title: '5. Eliminasi $P_{23}=0$ ($\\sum X_j^* Y_j = 0$) & $P_{33}=1$: Mengunci $k_1$ dan $k_2$',
+        body: 'Ortogonalitas baris 2 dan baris 3 ($\\sum X_j^* Y_j = 0$) tereduksi menjadi $m_1^* k_1 + m_2^* k_2 = 0$. Bersama $|k_1|^2 + |k_2|^2 = 1$, pasangan $(k_1, k_2)$ menyusut menjadi 1 fase bebas $\\Phi$.',
+        elim: '1) $m_1^* k_1 + m_2^* k_2 = 0$ (-2 riil)\n2) $|k_1|^2 + |k_2|^2 = 1$ (-1 riil)',
+        method: 'Menyelesaikan $k_1/k_2 = -m_2^*/m_1^* = -\\tan\\eta\\,e^{i(\\delta-\\chi)}$ dengan norma satuan dan fase bebas bersama $\\Phi$.',
+        result: '$k_1 = -\\sin\\eta\\,e^{-i\\chi}e^{i\\Phi}$\n$k_2 = \\cos\\eta\\,e^{-i\\delta}e^{i\\Phi}$\n(Hanya menambah 1 param: $\\Phi$)',
+        eq: 'Total parameter $U(3)$: $5$ (baris 1: $\\theta,\\phi,\\alpha_1,\\alpha_2,\\alpha_3$) $+ 3$ ($X$: $\\eta,\\chi,\\delta$) $+ 1$ ($Y$: $\\Phi$) $= 9$'
+      },
+      {
+        cut: '-9',
+        cutSub: '3 diag + 6 off-diag terpenuhi',
+        rem: '9',
+        remSub: 'U(3) lengkap (det=1 -> 8 SU(3))',
+        uSub: 'Substitusi balik $b_j e^{i\\beta_j} = X_j^*$ dan $c_j e^{i\\gamma_j} = Y_j^*$ menghasilkan $U(3)$ penuh',
+        pSub: '$U U^\\dagger = U^\\dagger U = I_3$ terpenuhi secara identik untuk semua nilai ke-9 parameter',
+        uCells: [
+          { sym: '$\\sin\\theta\\sin\\phi\\,e^{i\\alpha_1}$', dof: '$\\theta,\\phi,\\alpha_1$', cls: 'mat-cell--accent' },
+          { sym: '$\\sin\\theta\\cos\\phi\\,e^{i\\alpha_2}$', dof: '$\\alpha_2$', cls: 'mat-cell--accent' },
+          { sym: '$\\cos\\theta\\,e^{i\\alpha_3}$', dof: '$\\alpha_3$', cls: 'mat-cell--accent' },
+          { sym: '$\\cos\\eta\\cos\\phi\\,e^{i(\\chi-\\alpha_2)} + \\sin\\eta\\sin\\phi\\cos\\theta\\,e^{i(\\delta+\\alpha_1)}$', dof: '$\\eta,\\chi,\\delta$', cls: 'mat-cell--pos' },
+          { sym: '$-\\cos\\eta\\sin\\phi\\,e^{i(\\chi-\\alpha_1)} + \\sin\\eta\\cos\\phi\\cos\\theta\\,e^{i(\\delta+\\alpha_2)}$', dof: '$X_2^*$', cls: 'mat-cell--pos' },
+          { sym: '$-\\sin\\eta\\sin\\theta\\,e^{i(\\delta+\\alpha_3)}$', dof: '$X_3^*$', cls: 'mat-cell--pos' },
+          { sym: '$e^{-i\\Phi}(-\\sin\\eta\\cos\\phi\\,e^{i(\\chi-\\alpha_2)} + \\cos\\eta\\sin\\phi\\cos\\theta\\,e^{i(\\delta+\\alpha_1)})$', dof: '$\\Phi$', cls: 'mat-cell--pos' },
+          { sym: '$e^{-i\\Phi}(\\sin\\eta\\sin\\phi\\,e^{i(\\chi-\\alpha_1)} + \\cos\\eta\\cos\\phi\\cos\\theta\\,e^{i(\\delta+\\alpha_2)})$', dof: '$Y_2^*$', cls: 'mat-cell--pos' },
+          { sym: '$-\\cos\\eta\\sin\\theta\\,e^{i(\\delta-\\Phi+\\alpha_3)}$', dof: '$Y_3^*$', cls: 'mat-cell--pos' }
+        ],
+        pCells: [
+          { sym: '$1$', dof: 'identik', cls: 'mat-cell--pos' },
+          { sym: '$0$', dof: 'identik', cls: 'mat-cell--pos' },
+          { sym: '$0$', dof: 'identik', cls: 'mat-cell--pos' },
+          { sym: '$0$', dof: 'identik', cls: 'mat-cell--pos' },
+          { sym: '$1$', dof: 'identik', cls: 'mat-cell--pos' },
+          { sym: '$0$', dof: 'identik', cls: 'mat-cell--pos' },
+          { sym: '$0$', dof: 'identik', cls: 'mat-cell--pos' },
+          { sym: '$0$', dof: 'identik', cls: 'mat-cell--pos' },
+          { sym: '$1$', dof: 'identik', cls: 'mat-cell--pos' }
+        ],
+        title: '6. Wujud Akhir $U(3)$ dengan 9 Parameter (Sebelum Syarat $\\det(U) = 1$)',
+        body: 'Dengan mengembalikan konjugasi $U_{2j} = X_j^*$ dan $U_{3j} = Y_j^*$, seluruh 18 parameter awal telah digantikan oleh 9 parameter independen $U(3)$. Syarat $\\det(U) = e^{i(-\\Phi+\\alpha_3+\\chi+\\delta)} = 1$ mengeliminasi $\\Phi = \\alpha_3 + \\chi + \\delta$ menjadi 8 parameter $SU(3)$.',
+        elim: '$U_{2j} = b_j e^{i\\beta_j} = X_j^*$\n$U_{3j} = c_j e^{i\\gamma_j} = Y_j^*$',
+        method: 'Mengonjugasi seluruh ekspresi $X_j$ dan $Y_j$ ($i \\to -i$) lalu menyusunnya ke baris ke-2 dan ke-3 matriks $U$.',
+        result: '• Sudut rotasi (3): $\\theta, \\phi, \\eta$\n• Fase (6): $\\alpha_1, \\alpha_2, \\alpha_3, \\chi, \\delta, \\Phi$\n($\\det U = 1 \\implies 8$ param $SU(3)$)',
+        eq: 'Ringkasan: $18\\,[M_3(\\mathbb{C})] - 3\\,[\\text{diag}] - 6\\,[\\text{off-diag}] = 9\\,[U(3)] - 1\\,[\\det U=1] = 8\\,[SU(3)]$'
+      }
+    ];
+
+    function renderGrid(containerId, cells) {
+      const el = document.getElementById(containerId);
+      el.replaceChildren(...cells.map(c => {
+        const div = document.createElement('div');
+        div.className = `mat-cell ${c.cls}`;
+        const sym = document.createElement('div');
+        sym.className = 'cell-sym';
+        sym.innerHTML = c.sym;
+        const dof = document.createElement('div');
+        dof.className = 'cell-dof';
+        dof.innerHTML = c.dof;
+        div.append(sym, dof);
+        return div;
+      }));
+    }
+
+    function setStage(idx) {
+      currentStage = idx;
+      const s = STAGES[idx];
+      document.getElementById('kpi-cut').textContent = s.cut;
+      document.getElementById('kpi-cut-sub').textContent = s.cutSub;
+      document.getElementById('kpi-rem').textContent = s.rem;
+      document.getElementById('kpi-rem-sub').textContent = s.remSub;
+      document.getElementById('u-sub').innerHTML = s.uSub;
+      document.getElementById('p-sub').innerHTML = s.pSub;
+      document.getElementById('exp-title').innerHTML = s.title;
+      document.getElementById('exp-body').innerHTML = s.body;
+      document.getElementById('exp-elim').innerHTML = s.elim;
+      document.getElementById('exp-method').innerHTML = s.method;
+      document.getElementById('exp-result').innerHTML = s.result;
+      document.getElementById('exp-eq').innerHTML = s.eq;
+      renderGrid('grid-u', s.uCells);
+      renderGrid('grid-p', s.pCells);
+
+      document.querySelectorAll('.lumi-segmented-btn').forEach((btn, i) => {
+        btn.classList.toggle('is-active', i === idx);
+      });
+
+      if (window.MathJax && MathJax.typesetPromise) {
+        MathJax.typesetClear([document.getElementById('widget-root')]);
+        MathJax.typesetPromise([document.getElementById('widget-root')]);
+      }
+    }
+
+    document.querySelectorAll('.lumi-segmented-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setStage(parseInt(btn.dataset.stage, 10));
+      });
+    });
+
+    setStage(0);
+  </script>
+</body>
+</html>

@@ -1,0 +1,1249 @@
+---
+title: "Konstruksi Keadaan 2 Qubit dengan SU(4)"
+author: "Alief Hisyam Al Hasany MR"
+format:
+  revealjs:
+    theme: simple
+    slide-number: true
+    transition: fade
+    width: 1280
+    height: 720
+    margin: 0.05
+    scrollable: true
+    auto-stretch: false
+    chalkboard: true
+    css: styles.css
+    html-math-method: mathjax
+    toc: false
+---
+
+## Peta Alur Pembahasan
+
+:::: {.columns}
+::: {.column width="25%"}
+### 1. Sistem 2-Qubit
+- $\vert 00\rangle \mapsto \vert \Phi^+\rangle$ dari matriks $U$
+- Syarat uniter $U^\dagger U = I_4$ & $U(3)$
+- Faktorisasi gerbang & sirkuit
+:::
+
+::: {.column width="25%"}
+### 2. Model $SU(2)$
+- Konsep KAK ($U = K_1 A K_2$)
+- Penurunan $SU(2)$ (3 parameter)
+- Universalitas $X, Y, Z, S, R_x, R_y, R_z$
+:::
+
+::: {.column width="25%"}
+### 3. Model $SU(3)$
+- Syarat $UU^\dagger = I_3$ & basis $\hat{h}_p, \hat{h}_q$
+- Konstrain $\det U = 1$ (8 parameter)
+- Dekomposisi KAK pada $SU(3)$
+:::
+
+::: {.column width="25%"}
+### 4. Formasi $SU(4)$ (KAK)
+- Faktor lokal $U_A \otimes U_B$ ($SU(2)$)
+- Faktor non-lokal $R_{xx} R_{yy} R_{zz}$
+- Koneksi ke $\vert \Phi^+\rangle$
+:::
+::::
+
+::: {.box-highlight}
+**Ide Utama:** Dimulai dari pengantar **qubit dan gerbang kuantum**, kita masuk ke syarat uniter langsung untuk transisi $\vert 00\rangle \to \vert \Phi^+\rangle$, lalu memperkenalkan konsep dekomposisi **KAK** melalui model sederhana $SU(2)$, sebelum membangun formasi umum gerbang 2-qubit pada $SU(4)$.
+:::
+
+---
+
+# Bagian 0: Pengantar Qubit & Gerbang Kuantum {.center}
+
+---
+
+## 0.1 Dari Bit Klasik ke Qubit (Notasi Bra-Ket & Formalisme Keadaan)
+
+- **Bit Klasik $\to$ Notasi Ket-Bra:** Bit klasik hanya berada pada keadaan biner $0$ atau $1$. Saat dikuantumkan, keduanya menjadi vektor basis ortonormal **ket** dan pasangan konjugatnya **bra**:
+
+::: {.math-tiny}
+$$
+0 \longrightarrow \vert 0\rangle = \begin{pmatrix} 1 \\ 0 \end{pmatrix}, \quad
+1 \longrightarrow \vert 1\rangle = \begin{pmatrix} 0 \\ 1 \end{pmatrix}, \qquad
+\langle 0\vert = \begin{pmatrix} 1 & 0 \end{pmatrix}, \quad
+\langle 1\vert = \begin{pmatrix} 0 & 1 \end{pmatrix}, \qquad
+\langle i\vert j\rangle = \delta_{ij}
+$$
+:::
+
+- **Formalisme Keadaan Qubit:** Qubit berada dalam kombinasi linear (superposisi) dari $\vert 0\rangle$ dan $\vert 1\rangle$:
+
+::: {.math-tiny}
+$$
+\vert \psi\rangle = \alpha\vert 0\rangle + \beta\vert 1\rangle = \begin{pmatrix} \alpha \\ \beta \end{pmatrix}, \qquad
+\langle\psi\vert\psi\rangle = |\alpha|^2 + |\beta|^2 = 1
+$$
+:::
+
+- **Representasi Polar ($\alpha = r_0 e^{i\theta_0},\; \beta = r_1 e^{i\theta_1}$):**
+
+::: {.math-tiny}
+$$
+\vert \psi\rangle = r_0 e^{i\theta_0}\vert 0\rangle + r_1 e^{i\theta_1}\vert 1\rangle
+= \underbrace{e^{i\theta_0}}_{\text{fase global}} \Bigl( r_0\vert 0\rangle + \underbrace{e^{i(\theta_1 - \theta_0)}}_{\text{fase lokal (relatif)}} r_1\vert 1\rangle \Bigr)
+$$
+:::
+
+---
+
+## 0.2 Dari Gerbang Logika Klasik ke Gerbang Kuantum
+
+:::::: {.columns}
+::::: {.column width="50%"}
+:::: {.box-highlight}
+**Sistem Bit Klasik (Gerbang Logika)**  
+Mengolah bit $0, 1$ dengan gerbang **NOT, AND, OR, XOR**:
+
+- Umumnya **ireversibel** (hilang informasi: dari hasil $\text{AND} = 0$, masukan bisa $00$, $01$, atau $10$).
+- Tidak mengenal superposisi ataupun fase.
+::::
+:::::
+
+::::: {.column width="50%"}
+:::: {.box-highlight}
+**Sistem Qubit Kuantum (Gerbang Kuantum)**  
+Mengolah keadaan $\vert\psi'\rangle = U\vert\psi\rangle$ dengan operator **uniter** ($U^\dagger U = I$):
+
+- Selalu **reversibel** ($U^{-1} = U^\dagger$) dan menjaga panjang $\langle\psi'\vert\psi'\rangle = 1$.
+- Padanan klasik: **NOT $\to X$**, **XOR $\to \text{CNOT}$**; plus gerbang murni kuantum seperti **$H$** (superposisi) dan **$Z, S$** (fase).
+::::
+:::::
+::::::
+
+*(Untuk sistem 2-qubit, ruang keadaan dibentuk oleh produk tensor $\vert q_1 q_2\rangle = \vert q_1\rangle \otimes \vert q_2\rangle$ dengan basis $\{\vert 00\rangle, \vert 01\rangle, \vert 10\rangle, \vert 11\rangle\}$).*
+
+---
+
+## 0.3 Gerbang Dasar ($X, Y, Z, H, S$) & Aksinya pada $\vert 0\rangle, \vert 1\rangle$
+
+:::: {.gate-table}
+| Gerbang | Matriks | Aksi pada $\vert 0\rangle$ | Aksi pada $\vert 1\rangle$ | Peran Fisis |
+|:---:|:---:|:---:|:---:|:---|
+| **$X$** | $\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ | $X\vert 0\rangle = \vert 1\rangle$ | $X\vert 1\rangle = \vert 0\rangle$ | *Bit-flip* (NOT kuantum) |
+| **$Y$** | $\begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix}$ | $Y\vert 0\rangle = i\vert 1\rangle$ | $Y\vert 1\rangle = -i\vert 0\rangle$ | *Bit-flip* + *phase-flip* |
+| **$Z$** | $\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$ | $Z\vert 0\rangle = \vert 0\rangle$ | $Z\vert 1\rangle = -\vert 1\rangle$ | *Phase-flip* (fase $\pi$) |
+| **$H$** | $\frac{1}{\sqrt{2}}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$ | $H\vert 0\rangle = \frac{\vert 0\rangle + \vert 1\rangle}{\sqrt{2}}$ | $H\vert 1\rangle = \frac{\vert 0\rangle - \vert 1\rangle}{\sqrt{2}}$ | Hadamard (superposisi) |
+| **$S$** | $\begin{pmatrix} 1 & 0 \\ 0 & i \end{pmatrix}$ | $S\vert 0\rangle = \vert 0\rangle$ | $S\vert 1\rangle = i\vert 1\rangle$ | Gerbang fasa ($\pi/2$) |
+::::
+
+---
+
+## 0.4 Gerbang Rotasi Kontinu ($R_x, R_y, R_z, R_{xx}, \dots$)
+
+Gerbang rotasi berparameter dibangun dari eksponensial generator **matriks Pauli**:
+
+::: {.math-small}
+$$
+X = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \qquad
+Y = \begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix}, \qquad
+Z = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}
+$$
+:::
+
+- **Gerbang Rotasi 1-Qubit** (rotasi sudut $\theta$ pada bola Bloch):
+  $$
+  R_x(\theta) = \exp\!\left(-i\frac{\theta}{2} X\right), \qquad
+  R_y(\theta) = \exp\!\left(-i\frac{\theta}{2} Y\right), \qquad
+  R_z(\theta) = \exp\!\left(-i\frac{\theta}{2} Z\right)
+  $$
+- **Gerbang Rotasi Interaksi 2-Qubit** (pembangkit keterbelitan / *entanglement*):
+  $$
+  R_{xx}(\theta) = \exp\!\left(-i\frac{\theta}{2} X \otimes X\right), \quad
+  R_{yy}(\theta) = \exp\!\left(-i\frac{\theta}{2} Y \otimes Y\right), \quad
+  R_{zz}(\theta) = \exp\!\left(-i\frac{\theta}{2} Z \otimes Z\right)
+  $$
+
+---
+
+## 0.5 Gerbang 2-Qubit $\text{CNOT}_{12}$ & Aksinya pada Basis Komputasi
+
+Matriks $\text{CNOT}_{12}$ ($q_1$ kontrol, $q_2$ target) dan keempat vektor basis 2-qubit:
+
+::: {.math-tiny}
+$$
+\text{CNOT}_{12} = \begin{pmatrix}
+1 & 0 & 0 & 0 \\
+0 & 1 & 0 & 0 \\
+0 & 0 & 0 & 1 \\
+0 & 0 & 1 & 0
+\end{pmatrix}, \quad
+\vert 00\rangle = \begin{pmatrix} 1 \\ 0 \\ 0 \\ 0 \end{pmatrix}, \quad
+\vert 01\rangle = \begin{pmatrix} 0 \\ 1 \\ 0 \\ 0 \end{pmatrix}, \quad
+\vert 10\rangle = \begin{pmatrix} 0 \\ 0 \\ 1 \\ 0 \end{pmatrix}, \quad
+\vert 11\rangle = \begin{pmatrix} 0 \\ 0 \\ 0 \\ 1 \end{pmatrix}
+$$
+:::
+
+:::: {.columns}
+::: {.column width="50%"}
+**Kontrol $= 0$ (target tetap):**
+
+::: {.math-tiny}
+$$
+\text{CNOT}_{12}\vert 00\rangle =
+\begin{pmatrix}
+1 & 0 & 0 & 0 \\
+0 & 1 & 0 & 0 \\
+0 & 0 & 0 & 1 \\
+0 & 0 & 1 & 0
+\end{pmatrix}
+\begin{pmatrix} 1 \\ 0 \\ 0 \\ 0 \end{pmatrix}
+= \begin{pmatrix} 1 \\ 0 \\ 0 \\ 0 \end{pmatrix} = \vert 00\rangle
+$$
+$$
+\text{CNOT}_{12}\vert 01\rangle =
+\begin{pmatrix}
+1 & 0 & 0 & 0 \\
+0 & 1 & 0 & 0 \\
+0 & 0 & 0 & 1 \\
+0 & 0 & 1 & 0
+\end{pmatrix}
+\begin{pmatrix} 0 \\ 1 \\ 0 \\ 0 \end{pmatrix}
+= \begin{pmatrix} 0 \\ 1 \\ 0 \\ 0 \end{pmatrix} = \vert 01\rangle
+$$
+:::
+
+:::
+
+::: {.column width="50%"}
+**Kontrol $= 1$ (target dibalik):**
+
+::: {.math-tiny}
+$$
+\text{CNOT}_{12}\vert 10\rangle =
+\begin{pmatrix}
+1 & 0 & 0 & 0 \\
+0 & 1 & 0 & 0 \\
+0 & 0 & 0 & 1 \\
+0 & 0 & 1 & 0
+\end{pmatrix}
+\begin{pmatrix} 0 \\ 0 \\ 1 \\ 0 \end{pmatrix}
+= \begin{pmatrix} 0 \\ 0 \\ 0 \\ 1 \end{pmatrix} = \vert 11\rangle
+$$
+$$
+\text{CNOT}_{12}\vert 11\rangle =
+\begin{pmatrix}
+1 & 0 & 0 & 0 \\
+0 & 1 & 0 & 0 \\
+0 & 0 & 0 & 1 \\
+0 & 0 & 1 & 0
+\end{pmatrix}
+\begin{pmatrix} 0 \\ 0 \\ 0 \\ 1 \end{pmatrix}
+= \begin{pmatrix} 0 \\ 0 \\ 1 \\ 0 \end{pmatrix} = \vert 10\rangle
+$$
+:::
+
+:::
+::::
+
+---
+
+## 0.6 Keadaan Terpisah (*Separable*) vs. Terbelit (*Entangled*)
+
+Keadaan umum sistem 2-qubit berada pada ruang produk tensor:
+$$
+\vert \psi\rangle = c_{00}\vert 00\rangle + c_{01}\vert 01\rangle + c_{10}\vert 10\rangle + c_{11}\vert 11\rangle
+$$
+
+:::::: {.columns}
+::::: {.column width="50%"}
+:::: {.box-highlight}
+**Keadaan Terpisah (*Separable*)**  
+Dapat difaktorkan menjadi perkalian tensor dua keadaan 1-qubit ($\vert \psi\rangle = \vert \phi_1\rangle \otimes \vert \phi_2\rangle$).
+
+**Contoh:**
+
+::: {.math-tiny}
+$$
+\begin{aligned}
+\vert \psi_{\text{sep}}\rangle &= \frac{1}{2}\bigl(\vert 00\rangle + \vert 01\rangle + \vert 10\rangle + \vert 11\rangle\bigr) \\
+&= \left(\frac{\vert 0\rangle + \vert 1\rangle}{\sqrt{2}}\right) \otimes \left(\frac{\vert 0\rangle + \vert 1\rangle}{\sqrt{2}}\right)
+\end{aligned}
+$$
+:::
+
+::::
+:::::
+
+::::: {.column width="50%"}
+:::: {.box-highlight}
+**Keadaan Terbelit (*Entangled*)**  
+**Tidak dapat** difaktorkan menjadi perkalian tensor dua keadaan 1-qubit ($\vert \psi\rangle \neq \vert \phi_1\rangle \otimes \vert \phi_2\rangle$).
+
+**Contoh (Keadaan Bell $\vert\Phi^+\rangle$):**
+
+::: {.math-tiny}
+$$
+\vert \Phi^+\rangle = \frac{1}{\sqrt{2}}\bigl(\vert 00\rangle + \vert 11\rangle\bigr) \neq (\alpha_0\vert 0\rangle + \alpha_1\vert 1\rangle)\otimes(\beta_0\vert 0\rangle + \beta_1\vert 1\rangle)
+$$
+:::
+
+Karena $\alpha_0\beta_1 = 0$ & $\alpha_1\beta_0 = 0$ memaksa $\alpha_0\beta_0 = 0$ atau $\alpha_1\beta_1 = 0$ (kontradiksi).
+::::
+:::::
+::::::
+
+---
+
+## 0.7 Fase Lokal Tidak Memengaruhi Keterbelitan Qubit
+
+Operasi fase lokal pada masing-masing qubit berbentuk $U_1 \otimes U_2$ (misalnya $Z \otimes I$, $S \otimes I$, atau $\mathrm{diag}(1, e^{i\theta_1}) \otimes \mathrm{diag}(1, e^{i\theta_2})$):
+
+:::::: {.columns}
+::::: {.column width="50%"}
+:::: {.box-highlight}
+**1. Pada Keadaan Terpisah (*Separable*):**  
+Jika $\vert\psi_{\text{sep}}\rangle = \vert\phi_1\rangle \otimes \vert\phi_2\rangle$:
+
+::: {.math-tiny}
+$$
+(U_1 \otimes U_2)\bigl(\vert\phi_1\rangle \otimes \vert\phi_2\rangle\bigr) = \bigl(U_1\vert\phi_1\rangle\bigr) \otimes \bigl(U_2\vert\phi_2\rangle\bigr)
+$$
+:::
+
+Hasilnya **tetap dapat difaktorkan**, sehingga fase lokal **tidak pernah menciptakan keterbelitan**.
+::::
+:::::
+
+::::: {.column width="50%"}
+:::: {.box-highlight}
+**2. Pada Keadaan Terbelit (*Entangled*):**  
+Jika $\vert\Phi^+\rangle = \frac{1}{\sqrt{2}}(\vert 00\rangle + \vert 11\rangle)$ dikenai fase lokal $(Z \otimes I)$:
+
+::: {.math-tiny}
+$$
+(Z \otimes I)\vert\Phi^+\rangle = \frac{1}{\sqrt{2}}\bigl(\vert 00\rangle - \vert 11\rangle\bigr) = \vert\Phi^-\rangle
+$$
+:::
+
+Hasilnya **tetap tidak dapat difaktorkan** ($\vert\Phi^-\rangle$ tetap terbelit maksimal).
+::::
+:::::
+::::::
+
+---
+
+## 0.8 Ukuran Derajat Keterbelitan: Konkurensi ($C$)
+
+Untuk keadaan murni 2-qubit $\vert\psi\rangle = c_{00}\vert 00\rangle + c_{01}\vert 01\rangle + c_{10}\vert 10\rangle + c_{11}\vert 11\rangle$, derajat keterbelitannya diukur langsung dengan **konkurensi ($C$)**:
+
+$$
+C(\vert\psi\rangle) = 2\bigl|c_{00}c_{11} - c_{01}c_{10}\bigr|, \qquad 0 \le C \le 1
+$$
+
+:::::: {.columns}
+::::: {.column width="33%"}
+:::: {.box-highlight}
+**1. $C = 0$ (*Separable*)**  
+$\vert\psi_1\rangle = \frac{1}{2}(\vert 00\rangle + \vert 01\rangle + \vert 10\rangle + \vert 11\rangle)$
+
+::: {.math-tiny}
+$$
+C = 2\left|\tfrac{1}{2}\cdot\tfrac{1}{2} - \tfrac{1}{2}\cdot\tfrac{1}{2}\right| = \mathbf{0}
+$$
+:::
+
+Dapat difaktorkan ($\vert +\rangle \otimes \vert +\rangle$), tidak terbelit.
+::::
+:::::
+
+::::: {.column width="33%"}
+:::: {.box-highlight}
+**2. $0 < C < 1$ (Terbelit Lemah/Parsial)**  
+$\vert\psi_2\rangle = \frac{\sqrt{3}}{2}\vert 00\rangle + \frac{1}{2}\vert 11\rangle$
+
+::: {.math-tiny}
+$$
+C = 2\left|\frac{\sqrt{3}}{2}\cdot\frac{1}{2} - 0\right| = \frac{\sqrt{3}}{2} \approx \mathbf{0{,}866}
+$$
+:::
+
+Sudah terbelit, namun belum mencapai keterbelitan maksimal.
+::::
+:::::
+
+::::: {.column width="33%"}
+:::: {.box-highlight}
+**3. $C = 1$ (Keadaan Bell)**  
+$\vert\Phi^+\rangle = \frac{1}{\sqrt{2}}\vert 00\rangle + \frac{1}{\sqrt{2}}\vert 11\rangle$
+
+::: {.math-tiny}
+$$
+C = 2\left|\frac{1}{\sqrt{2}}\cdot\frac{1}{\sqrt{2}} - 0\right| = \mathbf{1}
+$$
+:::
+
+Terbelit maksimal (*maximally entangled*).
+::::
+:::::
+::::::
+
+---
+
+# Bagian 1: Pembangkitan Keadaan Bell $\vert\Phi^+\rangle$ {.center}
+
+---
+
+## 1.1 Persamaan Uniter $U\vert 00\rangle = \vert \Phi^+\rangle$
+
+Tinjau matriks uniter kompleks $4 \times 4$ sembarang $U \in U(4)$ dalam basis $\{\vert 00\rangle, \vert 01\rangle, \vert 10\rangle, \vert 11\rangle\}$:
+
+::: {.math-small}
+$$
+U = \begin{pmatrix}
+u_{11} & u_{12} & u_{13} & u_{14} \\
+u_{21} & u_{22} & u_{23} & u_{24} \\
+u_{31} & u_{32} & u_{33} & u_{34} \\
+u_{41} & u_{42} & u_{43} & u_{44}
+\end{pmatrix}, \qquad
+\vert 00\rangle = \begin{pmatrix} 1 \\ 0 \\ 0 \\ 0 \end{pmatrix}, \qquad
+\vert \Phi^+\rangle = \frac{1}{\sqrt{2}} \begin{pmatrix} 1 \\ 0 \\ 0 \\ 1 \end{pmatrix}
+$$
+:::
+
+Perkalian $U\vert 00\rangle$ menyeleksi **kolom pertama** matriks $U$:
+
+::: {.math-small}
+$$
+U\vert 00\rangle = \begin{pmatrix} u_{11} \\ u_{21} \\ u_{31} \\ u_{41} \end{pmatrix} = \begin{pmatrix} \frac{1}{\sqrt{2}} \\ 0 \\ 0 \\ \frac{1}{\sqrt{2}} \end{pmatrix}
+\implies
+u_{11} = \frac{1}{\sqrt{2}}, \quad u_{21} = 0, \quad u_{31} = 0, \quad u_{41} = \frac{1}{\sqrt{2}}
+$$
+:::
+
+---
+
+## 1.2 Syarat Uniter ($U^\dagger U = I_4$): Perkalian Langsung
+
+Substitusikan kolom pertama yang sudah bernilai $\left(\frac{1}{\sqrt{2}},\, 0,\, 0,\, \frac{1}{\sqrt{2}}\right)^T$ ke dalam syarat uniter $U^\dagger U = I_4$:
+
+::: {.math-tiny}
+$$
+\begin{pmatrix}
+\frac{1}{\sqrt{2}} & 0 & 0 & \frac{1}{\sqrt{2}} \\
+u_{12}^* & u_{22}^* & u_{32}^* & u_{42}^* \\
+u_{13}^* & u_{23}^* & u_{33}^* & u_{43}^* \\
+u_{14}^* & u_{24}^* & u_{34}^* & u_{44}^*
+\end{pmatrix}
+\begin{pmatrix}
+\frac{1}{\sqrt{2}} & u_{12} & u_{13} & u_{14} \\
+0 & u_{22} & u_{23} & u_{24} \\
+0 & u_{32} & u_{33} & u_{34} \\
+\frac{1}{\sqrt{2}} & u_{42} & u_{43} & u_{44}
+\end{pmatrix}
+=
+\begin{pmatrix}
+1 & 0 & 0 & 0 \\
+0 & 1 & 0 & 0 \\
+0 & 0 & 1 & 0 \\
+0 & 0 & 0 & 1
+\end{pmatrix}
+$$
+:::
+
+Hasil perkalian **Baris 1 ($U^\dagger$)** dengan keempat kolom **$U$** secara lengkap:
+
+::: {.math-small}
+$$
+\begin{aligned}
+\text{Baris 1} \times \text{Kolom 1}: &\quad \tfrac{1}{\sqrt{2}}\cdot\tfrac{1}{\sqrt{2}} + 0\cdot 0 + 0\cdot 0 + \tfrac{1}{\sqrt{2}}\cdot\tfrac{1}{\sqrt{2}} = \tfrac{1}{2} + \tfrac{1}{2} = 1 \quad (\text{terpenuhi}) \\
+\text{Baris 1} \times \text{Kolom 2}: &\quad \tfrac{1}{\sqrt{2}}u_{12} + 0\cdot u_{22} + 0\cdot u_{32} + \tfrac{1}{\sqrt{2}}u_{42} = 0 \implies u_{42} = -u_{12} \\
+\text{Baris 1} \times \text{Kolom 3}: &\quad \tfrac{1}{\sqrt{2}}u_{13} + 0\cdot u_{23} + 0\cdot u_{33} + \tfrac{1}{\sqrt{2}}u_{43} = 0 \implies u_{43} = -u_{13} \\
+\text{Baris 1} \times \text{Kolom 4}: &\quad \tfrac{1}{\sqrt{2}}u_{14} + 0\cdot u_{24} + 0\cdot u_{34} + \tfrac{1}{\sqrt{2}}u_{44} = 0 \implies u_{44} = -u_{14}
+\end{aligned}
+$$
+:::
+
+---
+
+## 1.3 Reduksi Kolom 2–4 ke Sub-blok Uniter $U(3)$
+
+Substitusikan $u_{42} = -u_{12}$, $u_{43} = -u_{13}$, dan $u_{44} = -u_{14}$ ke persamaan uniter $4 \times 4$ lengkap $U^\dagger U = I_4$:
+
+::: {.math-tiny}
+$$
+\begin{pmatrix}
+\frac{1}{\sqrt{2}} & 0 & 0 & \frac{1}{\sqrt{2}} \\
+u_{12}^* & u_{22}^* & u_{32}^* & -u_{12}^* \\
+u_{13}^* & u_{23}^* & u_{33}^* & -u_{13}^* \\
+u_{14}^* & u_{24}^* & u_{34}^* & -u_{14}^*
+\end{pmatrix}
+\begin{pmatrix}
+\frac{1}{\sqrt{2}} & u_{12} & u_{13} & u_{14} \\
+0 & u_{22} & u_{23} & u_{24} \\
+0 & u_{32} & u_{33} & u_{34} \\
+\frac{1}{\sqrt{2}} & -u_{12} & -u_{13} & -u_{14}
+\end{pmatrix}
+=
+\begin{pmatrix}
+1 & 0 & 0 & 0 \\
+0 & 1 & 0 & 0 \\
+0 & 0 & 1 & 0 \\
+0 & 0 & 0 & 1
+\end{pmatrix}
+$$
+:::
+
+Hasil perkalian matriks $4 \times 4$ lengkapnya adalah:
+
+::: {.math-tiny}
+$$
+\begin{pmatrix}
+1 & 0 & 0 & 0 \\
+0 & 2|u_{12}|^2 + |u_{22}|^2 + |u_{32}|^2 & 2u_{12}^*u_{13} + u_{22}^*u_{23} + u_{32}^*u_{33} & 2u_{12}^*u_{14} + u_{22}^*u_{24} + u_{32}^*u_{34} \\
+0 & 2u_{13}^*u_{12} + u_{23}^*u_{22} + u_{33}^*u_{32} & 2|u_{13}|^2 + |u_{23}|^2 + |u_{33}|^2 & 2u_{13}^*u_{14} + u_{23}^*u_{24} + u_{33}^*u_{34} \\
+0 & 2u_{14}^*u_{12} + u_{24}^*u_{22} + u_{34}^*u_{32} & 2u_{14}^*u_{13} + u_{24}^*u_{23} + u_{34}^*u_{33} & 2|u_{14}|^2 + |u_{24}|^2 + |u_{34}|^2
+\end{pmatrix}
+=
+\begin{pmatrix}
+1 & 0 & 0 & 0 \\
+0 & 1 & 0 & 0 \\
+0 & 0 & 1 & 0 \\
+0 & 0 & 0 & 1
+\end{pmatrix}
+$$
+:::
+
+Dengan mendefinisikan $u_{12} = \frac{v_{11}}{\sqrt{2}},\, u_{22} = v_{21},\, u_{32} = v_{31}$ (serta serupa untuk kolom 3 dan 4), blok $3\times 3$ di pojok kanan bawah tereduksi menjadi syarat uniter **$V^\dagger V = I_3$** ($V \in U(3)$).
+
+---
+
+## 1.4 Matriks Umum $U$ & Faktorisasi ke Gerbang Kuantum
+
+Matriks $U \in U(4)$ dari `1.3` difaktorkan secara eksak tanpa mengubah elemen $V = (v_{ab})$:
+
+::: {style="font-size: 0.68em;"}
+$$
+U =
+\begin{pmatrix}
+\frac{1}{\sqrt{2}} & \frac{1}{\sqrt{2}} v_{11} & \frac{1}{\sqrt{2}} v_{12} & \frac{1}{\sqrt{2}} v_{13} \\
+0 & v_{21} & v_{22} & v_{23} \\
+0 & v_{31} & v_{32} & v_{33} \\
+\frac{1}{\sqrt{2}} & -\frac{1}{\sqrt{2}} v_{11} & -\frac{1}{\sqrt{2}} v_{12} & -\frac{1}{\sqrt{2}} v_{13}
+\end{pmatrix}
+=
+\underbrace{\begin{pmatrix}
+1 & 0 & 0 & 0 \\
+0 & 1 & 0 & 0 \\
+0 & 0 & 0 & 1 \\
+0 & 0 & 1 & 0
+\end{pmatrix}}_{\text{CNOT}_{12}}
+\underbrace{\begin{pmatrix}
+\frac{1}{\sqrt{2}} & 0 & \frac{1}{\sqrt{2}} & 0 \\
+0 & \frac{1}{\sqrt{2}} & 0 & \frac{1}{\sqrt{2}} \\
+\frac{1}{\sqrt{2}} & 0 & -\frac{1}{\sqrt{2}} & 0 \\
+0 & \frac{1}{\sqrt{2}} & 0 & -\frac{1}{\sqrt{2}}
+\end{pmatrix}}_{H \otimes I}
+\underbrace{\begin{pmatrix}
+1 & 0 & 0 & 0 \\
+0 & 0 & \frac{1}{\sqrt{2}} & \frac{1}{\sqrt{2}} \\
+0 & 1 & 0 & 0 \\
+0 & 0 & \frac{1}{\sqrt{2}} & -\frac{1}{\sqrt{2}}
+\end{pmatrix}}_{1 \oplus W}
+\underbrace{\begin{pmatrix}
+1 & 0 & 0 & 0 \\
+0 & v_{11} & v_{12} & v_{13} \\
+0 & v_{21} & v_{22} & v_{23} \\
+0 & v_{31} & v_{32} & v_{33}
+\end{pmatrix}}_{1 \oplus V}
+$$
+:::
+
+Di mana $H \otimes I = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix} \otimes \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$, dan $U = \text{CNOT}_{12}\,(H \otimes I)\,(1 \oplus W)(1 \oplus V)$.
+
+![](sirkuit1.png){.circuit-img}
+
+---
+
+## 1.5 Rangkaian Alternatif 1: $\text{CNOT}_{12}(HZ \otimes I)(1 \oplus W_Z)(1 \oplus V)$
+
+Dengan menyisipkan $Z$ sebelum $H$, tanda negatif pada blok kanan $HZ \otimes I$ diimbangi langsung oleh tanda negatif pada baris ke-3 dan ke-4 dari $1 \oplus W_Z$ (tetap menggunakan $V$ yang sama):
+
+::: {style="font-size: 0.68em;"}
+$$
+U =
+\underbrace{\begin{pmatrix}
+1 & 0 & 0 & 0 \\
+0 & 1 & 0 & 0 \\
+0 & 0 & 0 & 1 \\
+0 & 0 & 1 & 0
+\end{pmatrix}}_{\text{CNOT}_{12}}
+\underbrace{\begin{pmatrix}
+\frac{1}{\sqrt{2}} & 0 & -\frac{1}{\sqrt{2}} & 0 \\
+0 & \frac{1}{\sqrt{2}} & 0 & -\frac{1}{\sqrt{2}} \\
+\frac{1}{\sqrt{2}} & 0 & \frac{1}{\sqrt{2}} & 0 \\
+0 & \frac{1}{\sqrt{2}} & 0 & \frac{1}{\sqrt{2}}
+\end{pmatrix}}_{HZ \otimes I}
+\underbrace{\begin{pmatrix}
+1 & 0 & 0 & 0 \\
+0 & 0 & \frac{1}{\sqrt{2}} & \frac{1}{\sqrt{2}} \\
+0 & -1 & 0 & 0 \\
+0 & 0 & -\frac{1}{\sqrt{2}} & \frac{1}{\sqrt{2}}
+\end{pmatrix}}_{1 \oplus W_Z}
+\underbrace{\begin{pmatrix}
+1 & 0 & 0 & 0 \\
+0 & v_{11} & v_{12} & v_{13} \\
+0 & v_{21} & v_{22} & v_{23} \\
+0 & v_{31} & v_{32} & v_{33}
+\end{pmatrix}}_{1 \oplus V}
+= \text{CNOT}_{12}\,(HZ \otimes I)\,(1 \oplus W_Z)(1 \oplus V)
+$$
+:::
+
+Di mana $HZ \otimes I = \left[\frac{1}{\sqrt{2}}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix} \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}\right] \otimes \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$.
+
+![](sirkuit2.png){.circuit-img}
+
+---
+
+## 1.6 Rangkaian Alternatif 2: Rotasi Ising $R_{xx}(\pi/2)$ + $S$
+
+Menggunakan $I \otimes S$, $R_{xx}(\pi/2)$, dan $1 \oplus V$ yang sama melalui matriks penyesuaian $1 \oplus W_{\text{rxx}}$:
+
+::: {style="font-size: 0.68em;"}
+$$
+U =
+\underbrace{\begin{pmatrix}
+1 & 0 & 0 & 0 \\
+0 & i & 0 & 0 \\
+0 & 0 & 1 & 0 \\
+0 & 0 & 0 & i
+\end{pmatrix}}_{I \otimes S}
+\underbrace{\frac{1}{\sqrt{2}}\begin{pmatrix}
+1 & 0 & 0 & -i \\
+0 & 1 & -i & 0 \\
+0 & -i & 1 & 0 \\
+-i & 0 & 0 & 1
+\end{pmatrix}}_{R_{xx}(\pi/2)}
+\underbrace{\begin{pmatrix}
+1 & 0 & 0 & 0 \\
+0 & 0 & -\frac{i}{\sqrt{2}} & \frac{i}{\sqrt{2}} \\
+0 & 0 & \frac{1}{\sqrt{2}} & \frac{1}{\sqrt{2}} \\
+0 & i & 0 & 0
+\end{pmatrix}}_{1 \oplus W_{\text{rxx}}}
+\underbrace{\begin{pmatrix}
+1 & 0 & 0 & 0 \\
+0 & v_{11} & v_{12} & v_{13} \\
+0 & v_{21} & v_{22} & v_{23} \\
+0 & v_{31} & v_{32} & v_{33}
+\end{pmatrix}}_{1 \oplus V}
+= (I \otimes S)\,R_{xx}\!\left(\frac{\pi}{2}\right)\,(1 \oplus W_{\text{rxx}})(1 \oplus V)
+$$
+:::
+
+Di mana $I \otimes S = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} \otimes \begin{pmatrix} 1 & 0 \\ 0 & i \end{pmatrix}$ (dan untuk $(1 \oplus W_{\text{rxx}})(1 \oplus V) = I_4$, langsung menjadi $(I \otimes S)\,R_{xx}(\pi/2)$).
+
+![](sirkuit3.png){.circuit-img}
+
+---
+
+# Bagian 2: Konsep KAK & Model Sederhana $SU(2)$ {.center}
+
+---
+
+## 2.1 Mengapa Harus Uniter & Mengapa $SU(2), SU(4)$ (bukan $U(2), U(4)$)?
+
+:::: {.columns}
+::: {.column width="50%"}
+::: {.box-highlight}
+**1. Bukti Transformasi Kuantum Berupa Uniter**  
+Misalkan keadaan bertransformasi: $\vert\psi'\rangle = U\vert\psi\rangle$, maka bra-nya adalah $\langle\psi'\vert = \langle\psi\vert U^\dagger$.  
+Untuk menjaga panjang (normalisasi) keadaan:
+:::
+
+::: {.math-small}
+$$
+\begin{aligned}
+\langle\psi'\vert\psi'\rangle &= \langle\psi\vert\psi\rangle \\
+\bigl(\langle\psi\vert U^\dagger\bigr)\bigl(U\vert\psi\rangle\bigr) &= \langle\psi\vert\psi\rangle \\
+\langle\psi\vert U^\dagger U \vert\psi\rangle &= \langle\psi\vert\psi\rangle \implies \mathbf{U^\dagger U = I}
+\end{aligned}
+$$
+:::
+Jadi setiap gerbang kuantum $n$-qubit wajib berada dalam grup uniter $U(2^n)$.
+:::
+
+::: {.column width="50%"}
+::: {.box-highlight}
+**2. Reduksi $U(N) \to U(1) \times SU(N)$**  
+Setiap matriks uniter $U \in U(N)$ dapat difaktorkan menjadi:
+:::
+
+::: {.math-small}
+$$
+U(2) = U(1) \cdot SU(2), \qquad U(4) = U(1) \cdot SU(4)
+$$
+$$
+U = e^{i\phi}\, U_{SU(N)}, \qquad e^{i\phi} \in U(1),\; \det U_{SU(N)} = 1
+$$
+:::
+
+Faktor $U(1) = e^{i\phi}$ hanya memberikan **fase global/lokal trivial** ($e^{i\phi}\vert\psi\rangle$) yang **tidak mengubah probabilitas** dan **tidak menciptakan superposisi** — sehingga seluruh dinamika fisis cukup dibangun dari **$SU(2), SU(3), SU(4)$**.
+:::
+::::
+
+---
+
+## 2.2 Konsep Umum Dekomposisi Cartan (KAK)
+
+- Grup gerbang kuantum $n$-qubit merupakan grup Lie khusus $SU(2^n)$ (untuk 1-qubit: $SU(2)$ berdimensi $3$; untuk 2-qubit: $SU(4)$ berdimensi $15$).
+- **Teorema Dekomposisi Cartan ($KAK$)** memfaktorkan setiap elemen grup $U \in G$ menjadi tiga bagian:
+
+$$
+U = K_1 \, A \, K_2
+$$
+
+:::: {.columns}
+::: {.column width="50%"}
+::: {.box-highlight}
+**Faktor $K_1, K_2 \in K$ (Subgrup Lokal / Stabilisator)**  
+Operasi yang berada di subgrup yang lebih sederhana (pada $SU(2)$: rotasi sumbu-$Z$; pada $SU(4)$: gerbang lokal 1-qubit $SU(2) \otimes SU(2)$).
+:::
+:::
+
+::: {.column width="50%"}
+::: {.box-highlight}
+**Faktor $A \in \exp(\mathfrak{a})$ (Subaljabar Cartan)**  
+Operasi inti yang menggerakkan sistem keluar dari subgrup $K$ (pada $SU(2)$: rotasi $R_y(\theta)$; pada $SU(4)$: interaksi non-lokal pembangkit *entanglement*).
+:::
+:::
+::::
+
+---
+
+## 2.3 Parameterisasi Matriks Uniter $U \in U(2)$
+
+Tinjau matriks umum $2 \times 2$ dan syarat uniter $U U^\dagger = I_2$:
+
+::: {.math-small}
+$$
+U = \begin{pmatrix} a_1 e^{i\alpha_1} & a_2 e^{i\alpha_2} \\ b_1 e^{i\beta_1} & b_2 e^{i\beta_2} \end{pmatrix}, \qquad
+U U^\dagger = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}
+$$
+:::
+
+:::: {.columns}
+::: {.column width="48%"}
+**Komponen Diagonal:**
+$$
+a_1^2 + a_2^2 = 1, \qquad b_1^2 + b_2^2 = 1
+$$
+Pemisalan trigonometri:
+$$
+a_1 = \cos\theta, \quad a_2 = \sin\theta
+$$
+$$
+b_1 = \sin\eta, \quad b_2 = \cos\eta
+$$
+:::
+
+::: {.column width="52%"}
+**Komponen Off-Diagonal:**
+$$
+a_1 b_1 e^{i(\alpha_1 - \beta_1)} + a_2 b_2 e^{i(\alpha_2 - \beta_2)} = 0
+$$
+Setelah dikali $e^{-i(\alpha_2-\beta_2)}$:
+$$
+\beta_2 = \alpha_2 - \alpha_1 + \beta_1
+$$
+$$
+\sin(\theta+\eta) = 0 \implies \eta = -\theta
+$$
+:::
+::::
+
+Bentuk umum $U \in U(2)$ (4 parameter bebas: $\theta, \alpha_1, \alpha_2, \beta_1$):
+
+::: {.math-small}
+$$
+U = \begin{pmatrix} \cos\theta\, e^{i\alpha_1} & \sin\theta\, e^{i\alpha_2} \\ -\sin\theta\, e^{i\beta_1} & \cos\theta\, e^{i(\alpha_2 - \alpha_1 + \beta_1)} \end{pmatrix}
+$$
+:::
+
+---
+
+## 2.4 Konstrain $\det U = 1$ dan Bentuk Standar $SU(2)$
+
+Untuk masuk ke subgrup spesial uniter $SU(2)$, terapkan syarat $\det U = 1$:
+
+::: {.math-small}
+$$
+\det U = \cos^2\theta\, e^{i(\alpha_2 + \beta_1)} + \sin^2\theta\, e^{i(\alpha_2 + \beta_1)} = e^{i(\alpha_2 + \beta_1)} = 1 \implies \alpha_2 = -\beta_1
+$$
+:::
+
+Dengan substitusi $\alpha_2 = -\beta_1$, matriks $SU(2)$ memiliki tepat **3 parameter bebas** ($\theta, \alpha_1, \beta_1$):
+
+::: {.math-small}
+$$
+U_{SU(2)} = \begin{pmatrix} \cos\theta\, e^{i\alpha_1} & \sin\theta\, e^{-i\beta_1} \\ -\sin\theta\, e^{i\beta_1} & \cos\theta\, e^{-i\alpha_1} \end{pmatrix}
+$$
+:::
+
+Re-parameterisasi fase dengan $\alpha_1 = \eta_1 + \eta_2$ dan $-\beta_1 = \eta_1 - \eta_2$:
+
+::: {.math-small}
+$$
+U_{SU(2)} = \begin{pmatrix} e^{i(\eta_1+\eta_2)}\cos\theta & e^{i(\eta_1-\eta_2)}\sin\theta \\ -e^{-i(\eta_1-\eta_2)}\sin\theta & e^{-i(\eta_1+\eta_2)}\cos\theta \end{pmatrix}
+$$
+:::
+
+---
+
+## 2.5 Faktorisasi $SU(2)$ sebagai Bentuk KAK & Aksi pada $\vert 0\rangle, \vert 1\rangle$
+
+Matriks $U_{SU(2)}$ di atas terfaktorisasi secara eksak menjadi bentuk **KAK** (Euler $ZYZ$):
+
+::: {.math-tiny}
+$$
+U_{SU(2)} = \begin{pmatrix} e^{i\eta_1} & 0 \\ 0 & e^{-i\eta_1} \end{pmatrix}
+\begin{pmatrix} \cos\theta & \sin\theta \\ -\sin\theta & \cos\theta \end{pmatrix}
+\begin{pmatrix} e^{i\eta_2} & 0 \\ 0 & e^{-i\eta_2} \end{pmatrix}
+= \underbrace{R_z(\eta_1)}_{K_1} \, \underbrace{R_y(\theta)}_{A} \, \underbrace{R_z(\eta_2)}_{K_2}
+$$
+:::
+
+:::: {.columns}
+::: {.column width="50%"}
+**Aksi $R_z(\eta)$ (Hanya Fase Lokal):**
+
+::: {.math-tiny}
+$$
+R_z(\eta)\vert 0\rangle = \begin{pmatrix} e^{i\eta} & 0 \\ 0 & e^{-i\eta} \end{pmatrix}\begin{pmatrix} 1 \\ 0 \end{pmatrix} = e^{i\eta}\vert 0\rangle
+$$
+$$
+R_z(\eta)\vert 1\rangle = \begin{pmatrix} e^{i\eta} & 0 \\ 0 & e^{-i\eta} \end{pmatrix}\begin{pmatrix} 0 \\ 1 \end{pmatrix} = e^{-i\eta}\vert 1\rangle
+$$
+:::
+
+*Tidak membangkitkan superposisi.*
+:::
+
+::: {.column width="50%"}
+**Aksi $R_y(\theta)$ (Menciptakan Superposisi):**
+
+::: {.math-tiny}
+$$
+R_y(\theta)\vert 0\rangle = \begin{pmatrix} \cos\theta & \sin\theta \\ -\sin\theta & \cos\theta \end{pmatrix}\begin{pmatrix} 1 \\ 0 \end{pmatrix} = \cos\theta\,\vert 0\rangle - \sin\theta\,\vert 1\rangle
+$$
+$$
+R_y(\theta)\vert 1\rangle = \begin{pmatrix} \cos\theta & \sin\theta \\ -\sin\theta & \cos\theta \end{pmatrix}\begin{pmatrix} 0 \\ 1 \end{pmatrix} = \sin\theta\,\vert 0\rangle + \cos\theta\,\vert 1\rangle
+$$
+:::
+
+*Mencampur basis $\vert 0\rangle$ dan $\vert 1\rangle$ menjadi superposisi.*
+:::
+::::
+
+---
+
+## 2.6 Bentuk Eksponensial Matriks $A$ pada $SU(2)$ (Deret Taylor)
+
+Matriks tengah $A(\theta) = \begin{pmatrix} \cos\theta & \sin\theta \\ -\sin\theta & \cos\theta \end{pmatrix}$ dibangkitkan oleh generator Pauli $Y = \begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix}$, di mana $iY = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$ memenuhi **$(iY)^2 = -I_2$**:
+
+::: {.math-small}
+$$
+\begin{aligned}
+\exp(i\theta Y) &= \sum_{n=0}^{\infty} \frac{(i\theta Y)^n}{n!}
+= \sum_{k=0}^{\infty} \frac{(i\theta Y)^{2k}}{(2k)!} + \sum_{k=0}^{\infty} \frac{(i\theta Y)^{2k+1}}{(2k+1)!} \\
+&= \left(\sum_{k=0}^{\infty} \frac{(-1)^k \theta^{2k}}{(2k)!}\right) I_2 + \left(\sum_{k=0}^{\infty} \frac{(-1)^k \theta^{2k+1}}{(2k+1)!}\right) (iY) \\
+&= \cos\theta\, I_2 + \sin\theta\, (iY) = \begin{pmatrix} \cos\theta & \sin\theta \\ -\sin\theta & \cos\theta \end{pmatrix} = A(\theta)
+\end{aligned}
+$$
+:::
+
+---
+
+## 2.7 Universalitas $SU(2)$: Menjadi Gerbang $X, Y, Z, S$ dan $R_x, R_y, R_z$
+
+Dari bentuk umum $U_{SU(2)}(\eta_1, \theta, \eta_2) = \begin{pmatrix} e^{i(\eta_1+\eta_2)}\cos\theta & e^{i(\eta_1-\eta_2)}\sin\theta \\ -e^{-i(\eta_1-\eta_2)}\sin\theta & e^{-i(\eta_1+\eta_2)}\cos\theta \end{pmatrix}$, substitusi parameter $(\eta_1, \theta, \eta_2)$ menghasilkan seluruh gerbang 1-qubit (hingga fase global):
+
+:::: {.columns}
+::: {.column width="50%"}
+**Gerbang Diskrit ($X, Y, Z, S$):**
+
+::: {.math-tiny}
+$$
+\begin{aligned}
+U_{SU(2)}\!\left(\tfrac{\pi}{2}, \tfrac{\pi}{2}, 0\right) &= \begin{pmatrix} 0 & i \\ i & 0 \end{pmatrix} = iX \\
+U_{SU(2)}\!\left(0, \tfrac{\pi}{2}, 0\right) &= \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix} = iY \\
+U_{SU(2)}\!\left(\tfrac{\pi}{2}, 0, 0\right) &= \begin{pmatrix} i & 0 \\ 0 & -i \end{pmatrix} = iZ \\
+U_{SU(2)}\!\left(-\tfrac{\pi}{4}, 0, 0\right) &= \begin{pmatrix} e^{-i\pi/4} & 0 \\ 0 & e^{i\pi/4} \end{pmatrix} = e^{-i\pi/4} S
+\end{aligned}
+$$
+:::
+
+:::
+
+::: {.column width="50%"}
+**Gerbang Rotasi ($R_z, R_y, R_x$):**
+
+::: {.math-tiny}
+$$
+\begin{aligned}
+U_{SU(2)}\!\left(-\tfrac{\phi}{2}, 0, 0\right) &= \begin{pmatrix} e^{-i\phi/2} & 0 \\ 0 & e^{i\phi/2} \end{pmatrix} = R_z(\phi) \\
+U_{SU(2)}\!\left(0, -\tfrac{\phi}{2}, 0\right) &= \begin{pmatrix} \cos\frac{\phi}{2} & -\sin\frac{\phi}{2} \\ \sin\frac{\phi}{2} & \cos\frac{\phi}{2} \end{pmatrix} = R_y(\phi) \\
+U_{SU(2)}\!\left(-\tfrac{\pi}{4}, \tfrac{\phi}{2}, \tfrac{\pi}{4}\right) &= \begin{pmatrix} \cos\frac{\phi}{2} & -i\sin\frac{\phi}{2} \\ -i\sin\frac{\phi}{2} & \cos\frac{\phi}{2} \end{pmatrix} = R_x(\phi)
+\end{aligned}
+$$
+:::
+
+:::
+::::
+
+---
+
+# Bagian 3: Model Menengah $SU(3)$ & Dekomposisi KAK {.center}
+
+---
+
+## 3.0 Visualisasi Interaktif: Reduksi $18 \to 9 \to 8$ Parameter $SU(3)$
+
+<iframe src="reduksi_18_parameter_ke_9_parameter_pada_u_3_detail_eliminasi_su3_tex.html" style="width:100%; height:570px; border:1px solid #cbd5e1; border-radius:10px; background:#f8fafc;"></iframe>
+
+---
+
+## 3.1 Titik Awal ($18$ Parameter) & Eliminasi Diagonal ($-3 \to 15$)
+
+Tinjau matriks umum $3\times 3$ kompleks ($9$ amplitudo $+ 9$ fase $= 18$ parameter riil) dan syarat uniter $U U^\dagger = I_3$:
+
+::: {.math-tiny}
+$$
+U = \begin{pmatrix} a_1 e^{i\alpha_1} & a_2 e^{i\alpha_2} & a_3 e^{i\alpha_3} \\ b_1 e^{i\beta_1} & b_2 e^{i\beta_2} & b_3 e^{i\beta_3} \\ c_1 e^{i\gamma_1} & c_2 e^{i\gamma_2} & c_3 e^{i\gamma_3} \end{pmatrix}, \qquad
+\text{Komponen diagonal: } \sum_{j=1}^3 a_j^2 = 1,\; \sum_{j=1}^3 b_j^2 = 1,\; \sum_{j=1}^3 c_j^2 = 1
+$$
+:::
+
+- **Baris ke-1** diparameterkan ke bola satuan $S^2$ dengan 2 sudut $(\theta, \phi)$ ($3$ amplitudo $\to 2$ sudut):
+  $$a_1 = \sin\theta\sin\phi, \qquad a_2 = \sin\theta\cos\phi, \qquad a_3 = \cos\theta$$
+- **Variabel bantu** untuk baris ke-2 dan ke-3: $X_j = b_j e^{-i\beta_j}$ dan $Y_j = c_j e^{-i\gamma_j}$, sehingga $\sum |X_j|^2 = 1$ dan $\sum |Y_j|^2 = 1$ (sisa **$15$ parameter**).
+
+---
+
+## 3.2 Eliminasi Off-Diagonal via Basis $(\hat{h}_p, \hat{h}_q)$ ($15 \to 9$)
+
+1. **Ortogonal terhadap baris ke-1 ($P_{12} = 0,\, P_{13} = 0$, $-4$ riil):** $\sum a_j X_j e^{i\alpha_j} = 0$ dan $\sum a_j Y_j e^{i\alpha_j} = 0$ memaksa $X, Y$ berada pada subruang yang direntang basis ortonormal $(\hat{h}_p, \hat{h}_q)$:
+
+   ::: {.math-tiny}
+   $$
+   \hat{h}_p = \begin{pmatrix} \cos\phi\, e^{i\alpha_2} \\ -\sin\phi\, e^{i\alpha_1} \\ 0 \end{pmatrix}, \qquad
+   \hat{h}_q = \begin{pmatrix} \sin\phi\cos\theta\, e^{-i\alpha_1} \\ \cos\phi\cos\theta\, e^{-i\alpha_2} \\ -\sin\theta\, e^{-i\alpha_3} \end{pmatrix}, \qquad
+   \begin{aligned}
+   X_j &= m_1 \hat{h}_{pj} + m_2 \hat{h}_{qj} \\
+   Y_j &= k_1 \hat{h}_{pj} + k_2 \hat{h}_{qj}
+   \end{aligned}
+   $$
+   :::
+
+2. **Normalisasi baris ke-2 ($P_{22} = \sum |X_j|^2 = 1$, $-1$ riil):** Karena $\hat{h}_p \perp \hat{h}_q$, diperoleh $|m_1|^2 + |m_2|^2 = 1$:
+   $$m_1 = \cos\eta\,e^{-i\chi}, \qquad m_2 = \sin\eta\,e^{-i\delta} \quad \text{(3 param baru: } \eta, \chi, \delta\text{)}$$
+3. **Ortogonalitas $X \perp Y$ & normalisasi $Y$ ($P_{23}=0, P_{33}=1$, $-3$ riil):** $m_1^* k_1 + m_2^* k_2 = 0$ dan $|k_1|^2 + |k_2|^2 = 1$ mengunci $k_1, k_2$ hingga 1 fase $\Phi$:
+   $$k_1 = -\sin\eta\,e^{-i\chi}e^{i\Phi}, \qquad k_2 = \cos\eta\,e^{-i\delta}e^{i\Phi} \quad \text{(total } 5 + 3 + 1 = \mathbf{9}\text{ param } U(3)\text{)}$$
+
+---
+
+## 3.3 Konstrain $\det U = 1$ & Bentuk Matriks Akhir $SU(3)$ ($9 \to 8$)
+
+Dengan substitusi balik $b_j e^{i\beta_j} = X_j^*$ dan $c_j e^{i\gamma_j} = Y_j^*$, diperoleh matriks $U \in U(3)$:
+
+::: {.math-tiny}
+$$
+U =
+\begin{pmatrix}
+\sin\theta \sin\phi\, e^{i\alpha_1} &
+\sin\theta \cos\phi\, e^{i\alpha_2} &
+\cos\theta\, e^{i\alpha_3} \\[0.6em]
+\cos\eta \cos\phi\, e^{i(\chi-\alpha_2)} + \sin\eta \sin\phi \cos\theta\, e^{i(\delta+\alpha_1)} &
+-\cos\eta \sin\phi\, e^{i(\chi-\alpha_1)} + \sin\eta \cos\phi \cos\theta\, e^{i(\delta+\alpha_2)} &
+-\sin\eta \sin\theta\, e^{i(\delta+\alpha_3)} \\[0.6em]
+e^{-i\Phi}\!\left(-\sin\eta \cos\phi\, e^{i(\chi-\alpha_2)} + \cos\eta \sin\phi \cos\theta\, e^{i(\delta+\alpha_1)}\right) &
+e^{-i\Phi}\!\left(\sin\eta \sin\phi\, e^{i(\chi-\alpha_1)} + \cos\eta \cos\phi \cos\theta\, e^{i(\delta+\alpha_2)}\right) &
+-\cos\eta \sin\theta\, e^{i(\delta-\Phi+\alpha_3)}
+\end{pmatrix}
+$$
+:::
+
+Menerapkan syarat grup spesial uniter **$\det U = 1$**:
+$$
+\det U = e^{i(-\Phi + \alpha_3 + \chi + \delta)} = 1 \implies \Phi = \alpha_3 + \chi + \delta
+$$
+Ringkasan reduksi: $18\,[M_3(\mathbb{C})] - 3\,[\text{diag}] - 6\,[\text{off-diag}] = 9\,[U(3)] - 1\,[\det U = 1] = \mathbf{8}\,[SU(3)]$.
+
+---
+
+## 3.4 Dekomposisi KAK pada $SU(3)$
+
+Matriks $U \in SU(3)$ di atas (dengan $\Phi = \alpha_3 + \chi + \delta$) difaktorkan menjadi **dekomposisi $KAK$**:
+
+::: {.math-tiny}
+$$
+U =
+\underbrace{\begin{pmatrix}
+1 & 0 & 0 \\
+0 & \cos\eta\, e^{i\chi} & \sin\eta\, e^{i\delta} \\
+0 & -\sin\eta\, e^{i(\chi-\Phi)} & \cos\eta\, e^{i(\delta-\Phi)}
+\end{pmatrix}}_{K_1 \in 1 \oplus U(2)}
+\underbrace{\begin{pmatrix}
+\sin\theta & 0 & \cos\theta \\
+0 & 1 & 0 \\
+\cos\theta & 0 & -\sin\theta
+\end{pmatrix}}_{A(\theta)}
+\underbrace{\begin{pmatrix}
+\sin\phi\, e^{i\alpha_1} & \cos\phi\, e^{i\alpha_2} & 0 \\
+\cos\phi\, e^{-i\alpha_2} & -\sin\phi\, e^{-i\alpha_1} & 0 \\
+0 & 0 & e^{i\alpha_3}
+\end{pmatrix}}_{K_2 \in U(2) \oplus 1}
+$$
+:::
+
+- **$K_1 \in 1 \oplus U(2)$**: Blok uniter $2\times 2$ pada subruang $\{2,3\}$ yang memuat sudut $\eta$ dan fase $\chi, \delta$ (dengan $\Phi = \alpha_3 + \chi + \delta$).
+- **$A(\theta)$**: Matriks rotasi Cartan pada subruang $\{1,3\}$ yang bergantung pada satu sudut $\theta$.
+- **$K_2 \in U(2) \oplus 1$**: Blok uniter $2\times 2$ pada subruang $\{1,2\}$ yang memuat sudut $\phi$ dan fase $\alpha_1, \alpha_2, \alpha_3$.
+
+---
+
+## 3.5 Bentuk Eksponensial Matriks $A(\theta)$ pada $SU(3)$ (Deret Taylor)
+
+Tinjau generator Gell-Mann $\lambda_5 = \begin{pmatrix} 0 & 0 & -i \\ 0 & 0 & 0 \\ i & 0 & 0 \end{pmatrix}$ pada subruang $\{1,3\}$, sehingga $i\lambda_5 = \begin{pmatrix} 0 & 0 & 1 \\ 0 & 0 & 0 \\ -1 & 0 & 0 \end{pmatrix}$, $(i\lambda_5)^2 = -P_{13}$ (dengan $P_{13} = \mathrm{diag}(1,0,1)$), dan $(i\lambda_5)^3 = -(i\lambda_5)$:
+
+::: {.math-tiny}
+$$
+\begin{aligned}
+\exp(i\alpha \lambda_5) &= I_3 + \sum_{k=0}^{\infty} \frac{(-1)^k \alpha^{2k+1}}{(2k+1)!}(i\lambda_5) + \sum_{k=1}^{\infty} \frac{(-1)^k \alpha^{2k}}{(2k)!} P_{13} \\
+&= I_3 + \sin\alpha\,(i\lambda_5) + (\cos\alpha - 1)P_{13}
+= \begin{pmatrix} \cos\alpha & 0 & \sin\alpha \\ 0 & 1 & 0 \\ -\sin\alpha & 0 & \cos\alpha \end{pmatrix}
+\end{aligned}
+$$
+:::
+
+Dengan memilih $\alpha = \frac{\pi}{2} - \theta$ ($\cos\alpha = \sin\theta,\; \sin\alpha = \cos\theta$) dan menyertakan refleksi $\mathrm{diag}(1,1,-1)$ (yang dapat diserap ke fase $K_1$):
+$$
+A(\theta) = \mathrm{diag}(1, 1, -1)\,\exp\!\left[i\left(\frac{\pi}{2} - \theta\right)\lambda_5\right] = \begin{pmatrix} \sin\theta & 0 & \cos\theta \\ 0 & 1 & 0 \\ \cos\theta & 0 & -\sin\theta \end{pmatrix}
+$$
+
+---
+
+# Bagian 4: Hasil Dekomposisi KAK pada $SU(4)$ {.center}
+
+---
+
+## 4.1 Bentuk Dekomposisi KAK pada $SU(4)$: $U = K_1 A K_2$
+
+Setiap matriks $U \in SU(4)$ ($15$ parameter real independen) difaktorkan menjadi $U = \underbrace{K_1}_{U_A \otimes U_B}\, A\, \underbrace{K_2}_{V_A \otimes V_B}$:
+
+**Matriks Lokal $K_1 = U_A \otimes U_B$** ($6$ parameter: $\vartheta_A, \varphi_A, \lambda_A, \vartheta_B, \varphi_B, \lambda_B$):
+
+::: {style="font-size: 0.60em;"}
+$$
+K_1 = U_A \otimes U_B =
+\begin{pmatrix}
+e^{i\varphi_A}\cos\vartheta_A & e^{i\lambda_A}\sin\vartheta_A \\
+-e^{-i\lambda_A}\sin\vartheta_A & e^{-i\varphi_A}\cos\vartheta_A
+\end{pmatrix}
+\otimes
+\begin{pmatrix}
+e^{i\varphi_B}\cos\vartheta_B & e^{i\lambda_B}\sin\vartheta_B \\
+-e^{-i\lambda_B}\sin\vartheta_B & e^{-i\varphi_B}\cos\vartheta_B
+\end{pmatrix}
+$$
+$$
+= \begin{pmatrix}
+e^{i\varphi_A} e^{i\varphi_B} \cos\vartheta_A \cos\vartheta_B & e^{i\lambda_B} e^{i\varphi_A} \sin\vartheta_B \cos\vartheta_A & e^{i\lambda_A} e^{i\varphi_B} \sin\vartheta_A \cos\vartheta_B & e^{i\lambda_A} e^{i\lambda_B} \sin\vartheta_A \sin\vartheta_B \\
+-e^{-i\lambda_B} e^{i\varphi_A} \sin\vartheta_B \cos\vartheta_A & e^{i\varphi_A} e^{-i\varphi_B} \cos\vartheta_A \cos\vartheta_B & -e^{i\lambda_A} e^{-i\lambda_B} \sin\vartheta_A \sin\vartheta_B & e^{i\lambda_A} e^{-i\varphi_B} \sin\vartheta_A \cos\vartheta_B \\
+-e^{-i\lambda_A} e^{i\varphi_B} \sin\vartheta_A \cos\vartheta_B & -e^{-i\lambda_A} e^{i\lambda_B} \sin\vartheta_A \sin\vartheta_B & e^{-i\varphi_A} e^{i\varphi_B} \cos\vartheta_A \cos\vartheta_B & e^{i\lambda_B} e^{-i\varphi_A} \sin\vartheta_B \cos\vartheta_A \\
+e^{-i\lambda_A} e^{-i\lambda_B} \sin\vartheta_A \sin\vartheta_B & -e^{-i\lambda_A} e^{-i\varphi_B} \sin\vartheta_A \cos\vartheta_B & -e^{-i\lambda_B} e^{-i\varphi_A} \sin\vartheta_B \cos\vartheta_A & e^{-i\varphi_A} e^{-i\varphi_B} \cos\vartheta_A \cos\vartheta_B
+\end{pmatrix}
+$$
+:::
+
+**Matriks Non-Lokal $A$** ($3$ parameter: $c_x, c_y, c_z$):
+
+::: {style="font-size: 0.72em;"}
+$$
+A = \begin{pmatrix}
+e^{ic_z}\cos(c_x - c_y) & 0 & 0 & ie^{ic_z}\sin(c_x - c_y) \\
+0 & e^{-ic_z}\cos(c_x + c_y) & ie^{-ic_z}\sin(c_x + c_y) & 0 \\
+0 & ie^{-ic_z}\sin(c_x + c_y) & e^{-ic_z}\cos(c_x + c_y) & 0 \\
+ie^{ic_z}\sin(c_x - c_y) & 0 & 0 & e^{ic_z}\cos(c_x - c_y)
+\end{pmatrix}
+$$
+:::
+
+**Matriks Lokal $K_2 = V_A \otimes V_B$** ($6$ parameter: $\tilde{\vartheta}_A, \tilde{\varphi}_A, \tilde{\lambda}_A, \tilde{\vartheta}_B, \tilde{\varphi}_B, \tilde{\lambda}_B$):
+
+::: {style="font-size: 0.60em;"}
+$$
+K_2 = V_A \otimes V_B =
+\begin{pmatrix}
+e^{i\tilde{\varphi}_A}\cos\tilde{\vartheta}_A & e^{i\tilde{\lambda}_A}\sin\tilde{\vartheta}_A \\
+-e^{-i\tilde{\lambda}_A}\sin\tilde{\vartheta}_A & e^{-i\tilde{\varphi}_A}\cos\tilde{\vartheta}_A
+\end{pmatrix}
+\otimes
+\begin{pmatrix}
+e^{i\tilde{\varphi}_B}\cos\tilde{\vartheta}_B & e^{i\tilde{\lambda}_B}\sin\tilde{\vartheta}_B \\
+-e^{-i\tilde{\lambda}_B}\sin\tilde{\vartheta}_B & e^{-i\tilde{\varphi}_B}\cos\tilde{\vartheta}_B
+\end{pmatrix}
+$$
+$$
+= \begin{pmatrix}
+e^{i\tilde{\varphi}_A} e^{i\tilde{\varphi}_B} \cos\tilde{\vartheta}_A \cos\tilde{\vartheta}_B & e^{i\tilde{\lambda}_B} e^{i\tilde{\varphi}_A} \sin\tilde{\vartheta}_B \cos\tilde{\vartheta}_A & e^{i\tilde{\lambda}_A} e^{i\tilde{\varphi}_B} \sin\tilde{\vartheta}_A \cos\tilde{\vartheta}_B & e^{i\tilde{\lambda}_A} e^{i\tilde{\lambda}_B} \sin\tilde{\vartheta}_A \sin\tilde{\vartheta}_B \\
+-e^{-i\tilde{\lambda}_B} e^{i\tilde{\varphi}_A} \sin\tilde{\vartheta}_B \cos\tilde{\vartheta}_A & e^{i\tilde{\varphi}_A} e^{-i\tilde{\varphi}_B} \cos\tilde{\vartheta}_A \cos\tilde{\vartheta}_B & -e^{i\tilde{\lambda}_A} e^{-i\tilde{\lambda}_B} \sin\tilde{\vartheta}_A \sin\tilde{\vartheta}_B & e^{i\tilde{\lambda}_A} e^{-i\tilde{\varphi}_B} \sin\tilde{\vartheta}_A \cos\tilde{\vartheta}_B \\
+-e^{-i\tilde{\lambda}_A} e^{i\tilde{\varphi}_B} \sin\tilde{\vartheta}_A \cos\tilde{\vartheta}_B & -e^{-i\tilde{\lambda}_A} e^{i\tilde{\lambda}_B} \sin\tilde{\vartheta}_A \sin\tilde{\vartheta}_B & e^{-i\tilde{\varphi}_A} e^{i\tilde{\varphi}_B} \cos\tilde{\vartheta}_A \cos\tilde{\vartheta}_B & e^{i\tilde{\lambda}_B} e^{-i\tilde{\varphi}_A} \sin\tilde{\vartheta}_B \cos\tilde{\vartheta}_A \\
+e^{-i\tilde{\lambda}_A} e^{-i\tilde{\lambda}_B} \sin\tilde{\vartheta}_A \sin\tilde{\vartheta}_B & -e^{-i\tilde{\lambda}_A} e^{-i\tilde{\varphi}_B} \sin\tilde{\vartheta}_A \cos\tilde{\vartheta}_B & -e^{-i\tilde{\lambda}_B} e^{-i\tilde{\varphi}_A} \sin\tilde{\vartheta}_B \cos\tilde{\vartheta}_A & e^{-i\tilde{\varphi}_A} e^{-i\tilde{\varphi}_B} \cos\tilde{\vartheta}_A \cos\tilde{\vartheta}_B
+\end{pmatrix}
+$$
+:::
+
+---
+
+## 4.2 Bentuk Eksponensial Matriks $A$ pada $SU(4)$ (Deret Taylor)
+
+Karena $X\otimes X$, $Y\otimes Y$, dan $Z\otimes Z$ **saling komutatif** dan memenuhi **$(P\otimes P)^2 = I_4$**, eksponensial $A = \exp\!\bigl[i(c_x X\otimes X + c_y Y\otimes Y + c_z Z\otimes Z)\bigr]$ terpecah menjadi perkalian tiga faktor:
+
+::: {.math-tiny}
+$$
+\exp(ic_P\, P\otimes P) = \sum_{k=0}^{\infty} \frac{(-1)^k c_P^{2k}}{(2k)!} I_4 + i\sum_{k=0}^{\infty} \frac{(-1)^k c_P^{2k+1}}{(2k+1)!}(P\otimes P) = \cos(c_P)\,I_4 + i\sin(c_P)\,(P\otimes P)
+$$
+$$
+A =
+\underbrace{\begin{pmatrix}
+\cos c_x & 0 & 0 & i\sin c_x \\
+0 & \cos c_x & i\sin c_x & 0 \\
+0 & i\sin c_x & \cos c_x & 0 \\
+i\sin c_x & 0 & 0 & \cos c_x
+\end{pmatrix}}_{\exp(ic_x\, X\otimes X)}
+\underbrace{\begin{pmatrix}
+\cos c_y & 0 & 0 & -i\sin c_y \\
+0 & \cos c_y & i\sin c_y & 0 \\
+0 & i\sin c_y & \cos c_y & 0 \\
+-i\sin c_y & 0 & 0 & \cos c_y
+\end{pmatrix}}_{\exp(ic_y\, Y\otimes Y)}
+\underbrace{\begin{pmatrix}
+e^{ic_z} & 0 & 0 & 0 \\
+0 & e^{-ic_z} & 0 & 0 \\
+0 & 0 & e^{-ic_z} & 0 \\
+0 & 0 & 0 & e^{ic_z}
+\end{pmatrix}}_{\exp(ic_z\, Z\otimes Z)}
+$$
+:::
+
+Perkalian ketiga matriks tersebut menghasilkan tepat matriks $A$ pada `4.1` (dengan sudut $c_x \mp c_y$ pada blok luar & dalam).
+
+---
+
+## 4.3 Nilai Parameter $SU(4)$ untuk Ketiga Rangkaian Pembangkit $\vert\Phi^+\rangle$
+
+Dengan menyubstitusikan nilai parameter berikut ke matriks $K_1, A, K_2$ pada `4.1`, diperoleh ketiga sirkuit awal (hingga fase global $e^{\pm i\pi/4}$, untuk kasus stabilisator total $(1\oplus W_\bullet)(1\oplus V) = I_4$):
+
+::: {.gate-table}
+| Rangkaian Sirkuit | Parameter $A$ | Parameter $K_1$ ($\vartheta_A, \varphi_A, \lambda_A;\; \vartheta_B, \varphi_B, \lambda_B$) | Parameter $K_2$ ($\tilde{\vartheta}_A, \tilde{\varphi}_A, \tilde{\lambda}_A;\; \tilde{\vartheta}_B, \tilde{\varphi}_B, \tilde{\lambda}_B$) |
+|:---|:---:|:---:|:---:|
+| **1. $\text{CNOT}_{12}(H \otimes I)$** | $c_x = -\frac{\pi}{4},\; c_y = 0,\; c_z = 0$ | $\frac{\pi}{4}, \frac{\pi}{4}, \frac{\pi}{4};\; \frac{\pi}{4}, 0, \frac{\pi}{2}$ | $\frac{\pi}{2}, 0, -\frac{\pi}{2};\; 0, 0, 0$ |
+| **2. $\text{CNOT}_{12}(HZ \otimes I)$** | $c_x = -\frac{\pi}{4},\; c_y = 0,\; c_z = 0$ | $\frac{\pi}{4}, \frac{\pi}{4}, \frac{\pi}{4};\; \frac{\pi}{4}, 0, \frac{\pi}{2}$ | $-\frac{\pi}{2}, 0, 0;\; 0, 0, 0$ |
+| **3. $(I \otimes S)\,R_{xx}(\pi/2)$** | $c_x = -\frac{\pi}{4},\; c_y = 0,\; c_z = 0$ | $0, 0, 0;\; 0, -\frac{\pi}{4}, 0$ | $0, 0, 0;\; 0, 0, 0$ |
+:::
+
+::: {.box-highlight}
+**Catatan:** Ketiga rangkaian sama-sama memiliki koordinat interaksi non-lokal identik $(c_x, c_y, c_z) = \left(-\frac{\pi}{4}, 0, 0\right)$ pada matriks $A$ — perbedaannya murni terletak pada pemilihan parameter lokal $K_1$ dan $K_2$.
+:::
+
+---
+
+## 4.4 Visualisasi 3D Weyl Chamber & Wilayah *Perfect Entanglers*
+
+<iframe src="weyl_chamber_3d.html" style="width:100%; height:565px; border:1px solid #cbd5e1; border-radius:10px; background:#f8fafc;"></iframe>
+
+---
+
+## 4.5 Contoh Matriks $SU(4)$: Dekat $A_3$ vs. Wilayah *Perfect Entanglers*
+
+:::::: {.columns}
+::::: {.column width="50%"}
+:::: {.box-highlight}
+**1. Dekat $A_3$ (Area Biru): $(c_x, c_y, c_z) = (\frac{\pi}{4}, \frac{\pi}{4}, \frac{\pi}{6})$**  
+Ambil $K_1 = I_4$ dan $K_2 = U_A(-\frac{\pi}{6},0,0) \otimes U_B(-\frac{\pi}{6},0,0)$:
+
+::: {.math-tiny}
+$$
+K_2\vert 00\rangle = \frac{3}{4}\vert 00\rangle + \frac{\sqrt{3}}{4}\vert 01\rangle + \frac{\sqrt{3}}{4}\vert 10\rangle + \frac{1}{4}\vert 11\rangle
+$$
+$$
+A\!\left(\tfrac{\pi}{4},\tfrac{\pi}{4},\tfrac{\pi}{6}\right) =
+\begin{pmatrix}
+e^{i\pi/6} & 0 & 0 & 0 \\
+0 & 0 & ie^{-i\pi/6} & 0 \\
+0 & ie^{-i\pi/6} & 0 & 0 \\
+0 & 0 & 0 & e^{i\pi/6}
+\end{pmatrix}
+$$
+$$
+U_1\vert 00\rangle = \frac{3}{4}e^{i\pi/6}\vert 00\rangle + i\frac{\sqrt{3}}{4}e^{-i\pi/6}(\vert 01\rangle + \vert 10\rangle) + \frac{1}{4}e^{i\pi/6}\vert 11\rangle
+$$
+$$
+C = 2\left|\frac{3}{16}e^{i\pi/3} + \frac{3}{16}e^{-i\pi/3}\right| = \frac{3}{8} = \mathbf{0{,}375} < 1
+$$
+:::
+
+*Terbelit parsial ($C < 1$), belum maksimal.*
+::::
+:::::
+
+::::: {.column width="50%"}
+:::: {.box-highlight}
+**2. Di Dalam *Perfect Entanglers*: $(c_x, c_y, c_z) = (\frac{\pi}{4}, \frac{\pi}{8}, 0)$**  
+Ambil $K_1 = I_4$ dan $K_2 = U_A(\frac{\pi}{4},0,-\frac{\pi}{2}) \otimes U_B(\frac{\pi}{4},0,-\frac{\pi}{2})$:
+
+::: {.math-tiny}
+$$
+K_2\vert 00\rangle = \frac{1}{2}\bigl(\vert 00\rangle + i\vert 01\rangle + i\vert 10\rangle - \vert 11\rangle\bigr)
+$$
+$$
+A\!\left(\tfrac{\pi}{4},\tfrac{\pi}{8},0\right) =
+\begin{pmatrix}
+\cos\frac{\pi}{8} & 0 & 0 & i\sin\frac{\pi}{8} \\
+0 & \cos\frac{3\pi}{8} & i\sin\frac{3\pi}{8} & 0 \\
+0 & i\sin\frac{3\pi}{8} & \cos\frac{3\pi}{8} & 0 \\
+i\sin\frac{\pi}{8} & 0 & 0 & \cos\frac{\pi}{8}
+\end{pmatrix}
+$$
+$$
+U_2\vert 00\rangle = \frac{1}{2}e^{-i\pi/8}\bigl(\vert 00\rangle + \vert 01\rangle + \vert 10\rangle - \vert 11\rangle\bigr)
+$$
+$$
+C = 2\left|\left(\tfrac{1}{2}e^{-i\pi/8}\right)\left(-\tfrac{1}{2}e^{-i\pi/8}\right) - \left(\tfrac{1}{2}e^{-i\pi/8}\right)^2\right| = \mathbf{1}
+$$
+:::
+
+*Terbelit maksimal ($C = 1$) dalam 1 kali aplikasi.*
+::::
+:::::
+::::::
+
+---
+
+## Ringkasan
+
+1. **Pembangkitan $\vert 00\rangle \mapsto \vert\Phi^+\rangle$:** Dimulai dari matriks sembarang $4\times 4$ dan perkalian langsung $U^\dagger U = I_4$, diperoleh bentuk umum dengan stabilisator $U(3)$ yang langsung difaktorkan menjadi $\text{CNOT}_{12}(H \otimes I)(1 \oplus V)$, $\text{CNOT}_{12}(HZ \otimes I)(1 \oplus V)$, dan $(I \otimes S)R_{xx}(\pi/2)$.
+2. **Konsep KAK & Model $SU(2)$:** Dekomposisi $U = K_1 A K_2$ diperkenalkan terlebih dahulu, lalu ditunjukkan secara eksplisit pada $SU(2)$ melalui $U_{SU(2)} = R_z(\eta_1) R_y(\theta) R_z(\eta_2)$.
+3. **Formasi $SU(4)$ via KAK (Non-Matriks):** Setiap gerbang 2-qubit dibangun dari blok lokal $SU(2) \otimes SU(2)$ dan interaksi non-lokal $R_{xx}(2c_x)R_{yy}(2c_y)R_{zz}(2c_z)$ dengan total 15 parameter, yang mereproduksi gerbang pembangkit $\vert\Phi^+\rangle$ pada $(c_x, c_y, c_z) = (\frac{\pi}{4}, 0, 0)$.
+
+```{=html}
+<script>
+  document.addEventListener('keydown', function (e) {
+    if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag !== 'input' && tag !== 'textarea' && window.RevealChalkboard) {
+        e.preventDefault();
+        window.RevealChalkboard.toggleNotesCanvas();
+      }
+    }
+  });
+</script>
+```
